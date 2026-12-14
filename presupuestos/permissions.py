@@ -57,3 +57,13 @@ procura_required = _requerir(
     puede_aprobar_proveedores, "Solo Procura puede ver las solicitudes de alta de proveedor.")
 almacen_altas_required = _requerir(
     puede_aprobar_materiales, "Solo Almacén puede ver las solicitudes de alta de material.")
+
+
+def puede_ver_dashboard_tv(request, config):
+    """Pantalla de presupuesto: usuario staff con sesión, o enlace con el token correcto."""
+    import hmac
+    user = request.user
+    if user.is_authenticated and user.is_staff:
+        return True
+    token = request.GET.get('t', '')
+    return bool(token) and hmac.compare_digest(token, config.token)

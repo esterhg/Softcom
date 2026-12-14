@@ -224,3 +224,16 @@ Ruta: `presupuestos:dashboard_presupuesto_personal` (`/presupuestos/pagos/presup
 | Plantilla | `presupuestos/templates/presupuestos/solicitudes_pago/presupuesto_personal.html` |
 
 Regla: el total de cada persona suma los ítems de la tabla de pagos elegida, agrupados por `requisicion.usuario_solicitante`; se excluyen los ítems RECHAZADO y POSPUESTO. Los montos de requisiciones en dólares se convierten con la tasa de la tabla. El límite es único por tabla y se compara contra el total general.
+
+### Paso 4 — `presupuestos`: Dashboard de presupuesto en pantalla (TV) y su configuración
+
+Rutas: `presupuestos:dashboard_presupuesto_tv` (`/presupuestos/pagos/presupuesto-personal/tv/?t=<token>`), `dashboard_presupuesto_tv_api` y `dashboard_presupuesto_config` (`.../config/`, solo staff).
+
+| Pieza | Ubicación |
+|---|---|
+| Modelo `ConfigDashboardPresupuesto` (singleton: tabla elegida, diapositivas, tiempos, token; migración `0088_config_dashboard_presupuesto`, **no aplicada**) | `presupuestos/models.py` |
+| Fotos de personas (`TecnicoPuesto.foto`) | `presupuestos/selectors/presupuesto_personal.py` |
+| Datos de la pantalla (mayor, menor, top 3, requisiciones), guardado de configuración, regeneración de token | `presupuestos/services/presupuesto_personal.py` |
+| Acceso: staff con sesión o `?t=<token>` | `presupuestos/permissions.py` (`puede_ver_dashboard_tv`) |
+| Vistas HTTP | `presupuestos/views_presupuesto_personal.py` |
+| Plantillas | `presupuestos/templates/presupuestos/solicitudes_pago/presupuesto_tv.html`, `presupuesto_tv_config.html` |

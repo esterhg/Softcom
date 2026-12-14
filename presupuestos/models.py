@@ -4,6 +4,7 @@ from decimal import Decimal
 from django.core.validators import MinValueValidator, MaxValueValidator
 from datetime import datetime
 from django.utils import timezone
+import secrets
 import uuid
 from django.db.models import Max
 
@@ -1059,6 +1060,42 @@ class ItemSolicitudPago(models.Model):
         verbose_name = "Ítem de Solicitud de Pago"
         verbose_name_plural = "Ítems de Solicitud de Pago"
         unique_together = ('solicitud', 'requisicion')
+
+
+def _nuevo_token_dashboard():
+    return secrets.token_urlsafe(24)
+
+
+class ConfigDashboardPresupuesto(models.Model):
+    """
+    Configuración del dashboard de presupuesto por persona (pantalla/TV).
+    Singleton: se usa el primer registro. El token protege el enlace público.
+    """
+    titulo = models.CharField(max_length=200, default="Presupuesto por Persona en Tiempo Real", verbose_name="Título")
+    subtitulo = models.CharField(max_length=300, blank=True, default="Solicitudes de pago contra el límite de la tabla", verbose_name="Subtítulo")
+    solicitud = models.ForeignKey(
+        'SolicitudPago', on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
+        verbose_name="Tabla de pagos a mostrar",
+        help_text="Si se deja vacía se usa la tabla más reciente."
+    )
+    intervalo_refresh = models.PositiveIntegerField(default=60, verbose_name="Refresco de datos (segundos)")
+    segundos_slide = models.PositiveIntegerField(default=20, verbose_name="Segundos por diapositiva")
+    mostrar_resumen = models.BooleanField(default=True, verbose_name="Resumen y límite")
+    mostrar_ranking = models.BooleanField(default=True, verbose_name="Mayor y menor solicitante")
+    mostrar_personas = models.BooleanField(default=True, verbose_name="Tabla por persona")
+    mostrar_requisiciones = models.BooleanField(default=True, verbose_name="Requisiciones más grandes")
+    token = models.CharField(max_length=64, default=_nuevo_token_dashboard, editable=False, verbose_name="Token de acceso público")
+
+    def __str__(self):
+        return self.titulo
+
+    @classmethod
+    def get_active(cls):
+        return cls.objects.first() or cls.objects.create()
+
+    class Meta:
+        verbose_name = "Configuración del Dashboard de Presupuesto"
+        verbose_name_plural = "Configuración del Dashboard de Presupuesto"
 
 
 class NotaRequisicion(models.Model):
