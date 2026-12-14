@@ -281,9 +281,90 @@
             margin-bottom: 16px;
             flex-wrap: wrap;
         }
+        .kanban-filters {
+            background: #fff;
+            border: 1px solid var(--fiori-border, #d9d9d9);
+            border-radius: 0.5rem;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.08);
+            padding: 12px 16px;
+            align-items: flex-end;
+            gap: 12px 16px;
+            position: relative;
+        }
+        .kf-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 160px;
+        }
+        .kf-field.kf-grow { flex: 1 1 220px; }
+        .kf-field > label {
+            font-size: 0.6875rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--fiori-text-secondary, #6a6d70);
+            margin: 0;
+        }
+        .kf-field > label i { margin-right: 4px; color: #94a3b8; }
+        .kf-field > .kf-label-ghost { visibility: hidden; }
+        .kanban-filters .form-control-sm,
         .kanban-filters .form-select-sm {
-            width: auto;
-            min-width: 180px;
+            height: 32px;
+            border: 1px solid var(--fiori-border, #d9d9d9);
+            border-radius: 4px;
+            font-size: 0.8125rem;
+            color: var(--fiori-text, #32363a);
+            width: 100%;
+        }
+        .kanban-filters .form-control-sm:focus,
+        .kanban-filters .form-select-sm:focus {
+            border-color: var(--fiori-primary, #0070f2);
+            box-shadow: 0 0 0 2px rgba(0, 112, 242, 0.15);
+        }
+        .kanban-filters .filtro-activo {
+            border-color: var(--fiori-primary, #0070f2) !important;
+            background-color: #eff6ff;
+            font-weight: 600;
+        }
+        .kf-toggle {
+            display: inline-flex;
+            align-items: center;
+            height: 32px;
+            padding: 0 12px;
+            border: 1px solid var(--fiori-border, #d9d9d9);
+            border-radius: 4px;
+            background: #fff;
+            font-size: 0.8125rem;
+            font-weight: 400;
+            text-transform: none;
+            letter-spacing: 0;
+            color: var(--fiori-text, #32363a);
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .kf-toggle:hover { background: #f5f7fa; }
+        .kf-toggle input { display: none; }
+        .kf-toggle i { margin-right: 6px; color: var(--fiori-text-secondary, #6a6d70); }
+        .kf-toggle:has(input:checked) {
+            background: #fee2e2;
+            border-color: #bb0000;
+            color: #991b1b;
+            font-weight: 600;
+        }
+        .kf-toggle:has(input:checked) i { color: #991b1b; }
+        .kf-actions .btn { height: 32px; font-size: 0.8125rem; }
+        .kanban-filter-summary {
+            flex-basis: 100%;
+            font-size: 0.75rem;
+            color: var(--fiori-text-secondary, #6a6d70);
+            border-top: 1px solid #eef1f4;
+            padding-top: 8px;
+            margin-top: -2px;
+        }
+        @media (max-width: 768px) {
+            .kf-field, .kf-field.kf-grow { flex: 1 1 100%; }
         }
         .kanban-empty-state {
             display: flex;
@@ -1627,17 +1708,40 @@
     <section id="tareas" class="sap-section">
       <!-- Barra de filtros -->
       <div class="kanban-filters">
-        <select id="filtro-responsable" class="form-select form-select-sm">
-          <option value="">Todos los responsables</option>
-        </select>
-        <select id="filtro-prioridad" class="form-select form-select-sm">
-          <option value="">Todas las prioridades</option>
-          <option value="BAJA">Baja</option>
-          <option value="MEDIA">Media</option>
-          <option value="ALTA">Alta</option>
-          <option value="CRITICA">Crítica</option>
-        </select>
-        <button id="btn-limpiar-filtros" class="btn btn-outline-secondary btn-sm">Limpiar filtros</button>
+        <div class="kf-field kf-grow">
+          <label for="filtro-texto"><i class="fas fa-search"></i> Buscar</label>
+          <input type="text" id="filtro-texto" class="form-control form-control-sm" placeholder="Nombre de tarea o responsable" autocomplete="off">
+        </div>
+        <div class="kf-field">
+          <label for="filtro-responsable"><i class="fas fa-user"></i> Responsable</label>
+          <select id="filtro-responsable" class="form-select form-select-sm">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div class="kf-field">
+          <label for="filtro-prioridad"><i class="fas fa-flag"></i> Prioridad</label>
+          <select id="filtro-prioridad" class="form-select form-select-sm">
+            <option value="">Todas</option>
+            <option value="BAJA">Baja</option>
+            <option value="MEDIA">Media</option>
+            <option value="ALTA">Alta</option>
+            <option value="CRITICA">Crítica</option>
+          </select>
+        </div>
+        <div class="kf-field">
+          <label class="kf-label-ghost">&nbsp;</label>
+          <label class="kf-toggle" for="filtro-vencidas">
+            <input type="checkbox" id="filtro-vencidas">
+            <span><i class="fas fa-clock"></i> Solo vencidas</span>
+          </label>
+        </div>
+        <div class="kf-field kf-actions">
+          <label class="kf-label-ghost">&nbsp;</label>
+          <button id="btn-limpiar-filtros" class="btn btn-outline-secondary btn-sm" disabled>
+            <i class="fas fa-times"></i> Limpiar
+          </button>
+        </div>
+        <div id="kanban-filtro-resumen" class="kanban-filter-summary"></div>
       </div>
 
       <!-- Estado vacío -->
@@ -1685,56 +1789,93 @@
     </section>
 
     <!-- Modal Crear Tarea Kanban -->
-    <div class="modal fade" id="modalCrearTareaKanban" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog">
+    <style>
+        #modalCrearTareaKanban .modal-content { border: 1px solid var(--fiori-border, #d9d9d9); border-radius: 0.5rem; overflow: hidden; }
+        #modalCrearTareaKanban .modal-header { background: #f0f4f8; border-bottom: 1px solid var(--fiori-border, #d9d9d9); padding: 14px 20px; }
+        #modalCrearTareaKanban .modal-title { font-size: 1rem; font-weight: 700; color: var(--fiori-text, #32363a); display: flex; align-items: center; gap: 10px; }
+        #modalCrearTareaKanban .modal-title i { color: var(--fiori-primary, #0070f2); }
+        #modalCrearTareaKanban .modal-body { padding: 20px; }
+        #modalCrearTareaKanban .modal-footer { background: #f7f9fa; border-top: 1px solid var(--fiori-border, #d9d9d9); padding: 12px 20px; }
+        #modalCrearTareaKanban .kt-label { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fiori-text-secondary, #6a6d70); margin-bottom: 4px; display: block; }
+        #modalCrearTareaKanban .kt-label .req { color: var(--fiori-error, #bb0000); }
+        #modalCrearTareaKanban .form-control,
+        #modalCrearTareaKanban .form-select { border: 1px solid var(--fiori-border, #d9d9d9); border-radius: 4px; font-size: 0.875rem; }
+        #modalCrearTareaKanban .form-control:focus,
+        #modalCrearTareaKanban .form-select:focus { border-color: var(--fiori-primary, #0070f2); box-shadow: 0 0 0 2px rgba(0,112,242,0.15); }
+        #modalCrearTareaKanban .kt-section { font-size: 0.75rem; font-weight: 700; color: var(--fiori-primary, #0070f2); text-transform: uppercase; letter-spacing: 0.05em; margin: 4px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #eef1f4; }
+        .kt-prio { display: flex; gap: 8px; }
+        .kt-prio button { flex: 1; height: 34px; border: 1px solid var(--fiori-border, #d9d9d9); background: #fff; border-radius: 4px; font-size: 0.8125rem; color: var(--fiori-text, #32363a); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background .15s, border-color .15s; }
+        .kt-prio button::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+        .kt-prio button:hover { background: #f5f7fa; }
+        .kt-prio button.active { border-color: var(--c); background: var(--bg); font-weight: 700; color: var(--c); }
+        .kt-prio [data-v="BAJA"]    { --c: #0066cc; --bg: #eff6ff; }
+        .kt-prio [data-v="MEDIA"]   { --c: #b45309; --bg: #fef3c7; }
+        .kt-prio [data-v="ALTA"]    { --c: #c2410c; --bg: #ffedd5; }
+        .kt-prio [data-v="CRITICA"] { --c: #bb0000; --bg: #fee2e2; }
+    </style>
+    <div class="modal fade" id="modalCrearTareaKanban" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+      <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Nueva Tarea</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <h5 class="modal-title"><i class="fas fa-plus-circle"></i> Nueva Tarea</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
           </div>
           <div class="modal-body">
-            <input type="hidden" id="kanban-create-estado" value="PENDIENTE">
             <div class="mb-3">
-              <label for="kanban-create-nombre" class="form-label">Nombre *</label>
-              <input type="text" class="form-control" id="kanban-create-nombre" maxlength="200" required>
+              <label for="kanban-create-nombre" class="kt-label">Nombre <span class="req">*</span></label>
+              <input type="text" class="form-control" id="kanban-create-nombre" maxlength="200" required placeholder="¿Qué hay que hacer?">
               <div class="invalid-feedback">El nombre de la tarea es obligatorio</div>
             </div>
             <div class="mb-3">
-              <label for="kanban-create-descripcion" class="form-label">Descripción</label>
-              <textarea class="form-control" id="kanban-create-descripcion" maxlength="2000" rows="3"></textarea>
+              <label for="kanban-create-descripcion" class="kt-label">Descripción</label>
+              <textarea class="form-control" id="kanban-create-descripcion" maxlength="2000" rows="3" placeholder="Detalles opcionales"></textarea>
+            </div>
+
+            <div class="kt-section">Clasificación</div>
+            <div class="mb-3">
+              <span class="kt-label">Prioridad</span>
+              <input type="hidden" id="kanban-create-prioridad" value="MEDIA">
+              <div class="kt-prio" id="kanban-create-prio-group">
+                <button type="button" data-v="BAJA">Baja</button>
+                <button type="button" data-v="MEDIA" class="active">Media</button>
+                <button type="button" data-v="ALTA">Alta</button>
+                <button type="button" data-v="CRITICA">Crítica</button>
+              </div>
             </div>
             <div class="row">
               <div class="col-md-6 mb-3">
-                <label for="kanban-create-prioridad" class="form-label">Prioridad</label>
-                <select class="form-select" id="kanban-create-prioridad">
-                  <option value="BAJA">Baja</option>
-                  <option value="MEDIA" selected>Media</option>
-                  <option value="ALTA">Alta</option>
-                  <option value="CRITICA">Crítica</option>
+                <label for="kanban-create-estado" class="kt-label">Estado inicial</label>
+                <select class="form-select" id="kanban-create-estado">
+                  <option value="PENDIENTE">Pendiente</option>
+                  <option value="EN_PROGRESO">En Progreso</option>
+                  <option value="COMPLETADA">Completada</option>
+                  <option value="BLOQUEADA">Bloqueada</option>
                 </select>
               </div>
               <div class="col-md-6 mb-3">
-                <label for="kanban-create-responsable" class="form-label">Responsable</label>
+                <label for="kanban-create-responsable" class="kt-label">Responsable</label>
                 <select class="form-select" id="kanban-create-responsable">
                   <option value="">Sin asignar</option>
                 </select>
               </div>
             </div>
+
+            <div class="kt-section">Fechas</div>
             <div class="row">
-              <div class="col-md-6 mb-3">
-                <label for="kanban-create-fecha-inicio" class="form-label">Fecha inicio</label>
+              <div class="col-md-6 mb-1">
+                <label for="kanban-create-fecha-inicio" class="kt-label">Inicio</label>
                 <input type="date" class="form-control" id="kanban-create-fecha-inicio">
               </div>
-              <div class="col-md-6 mb-3">
-                <label for="kanban-create-fecha-fin" class="form-label">Fecha fin</label>
+              <div class="col-md-6 mb-1">
+                <label for="kanban-create-fecha-fin" class="kt-label">Fin</label>
                 <input type="date" class="form-control" id="kanban-create-fecha-fin">
                 <div class="invalid-feedback">La fecha de fin debe ser posterior a la fecha de inicio</div>
               </div>
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-            <button type="button" class="btn btn-primary" onclick="KanbanBoard.submitCreate()">Crear Tarea</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="background:#fff;color:var(--fiori-text,#32363a);border:1px solid var(--fiori-border,#d9d9d9);">Cancelar</button>
+            <button type="button" class="btn btn-primary" onclick="KanbanBoard.submitCreate()" style="background:var(--fiori-primary,#0070f2);border-color:var(--fiori-primary,#0070f2);"><i class="fas fa-check"></i> Crear Tarea</button>
           </div>
         </div>
       </div>
@@ -3472,7 +3613,7 @@
         const KanbanBoard = {
             state: {
                 actividades: {},       // {PENDIENTE: [], EN_PROGRESO: [], COMPLETADA: [], BLOQUEADA: []}
-                filtros: { responsable: null, prioridad: null },
+                filtros: { texto: '', responsable: null, prioridad: null, vencidas: false },
                 responsables: [],
                 proyectoId: null,
                 loaded: false,
@@ -3524,6 +3665,15 @@
                 // Bind filter events
                 document.getElementById('filtro-responsable').addEventListener('change', () => this.applyFilters());
                 document.getElementById('filtro-prioridad').addEventListener('change', () => this.applyFilters());
+                document.getElementById('filtro-vencidas').addEventListener('change', () => this.applyFilters());
+                document.querySelectorAll('#kanban-create-prio-group button').forEach(btn => {
+                    btn.addEventListener('click', () => this.setCreatePrioridad(btn.dataset.v));
+                });
+                let textoTimer = null;
+                document.getElementById('filtro-texto').addEventListener('input', () => {
+                    clearTimeout(textoTimer);
+                    textoTimer = setTimeout(() => this.applyFilters(), 200);
+                });
                 document.getElementById('btn-limpiar-filtros').addEventListener('click', () => this.clearFilters());
             },
 
@@ -3671,12 +3821,19 @@
                     document.querySelector('.kanban-filters').style.display = 'flex';
                 }
 
-                // Populate responsables filter
+                // Populate responsables filter, preserving the current selection
                 const filtroResp = document.getElementById('filtro-responsable');
-                filtroResp.innerHTML = '<option value="">Todos los responsables</option>';
-                this.state.responsables.forEach(r => {
-                    filtroResp.innerHTML += `<option value="${r.id}">${r.nombre}</option>`;
-                });
+                const seleccionado = this.state.filtros.responsable;
+                filtroResp.innerHTML = '<option value="">Todos</option>' +
+                    '<option value="none">Sin asignar</option>' +
+                    this.state.responsables.map(r => `<option value="${r.id}">${this.escapeHtml(r.nombre)}</option>`).join('');
+                const existe = seleccionado && Array.from(filtroResp.options).some(o => o.value === String(seleccionado));
+                if (existe) {
+                    filtroResp.value = String(seleccionado);
+                } else {
+                    // The selected responsable no longer has tasks: drop the stale filter
+                    this.state.filtros.responsable = null;
+                }
 
                 // Also populate responsables in create modal and edit panel
                 const createResp = document.getElementById('kanban-create-responsable');
@@ -3690,6 +3847,48 @@
                 ['PENDIENTE', 'EN_PROGRESO', 'COMPLETADA', 'BLOQUEADA'].forEach(estado => {
                     this.renderColumn(estado, this.state.actividades[estado] || []);
                 });
+                this.updateFilterUI();
+            },
+
+            escapeHtml(str) {
+                return String(str ?? '').replace(/[&<>"']/g, c => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[c]));
+            },
+
+            hasActiveFilters() {
+                const f = this.state.filtros;
+                return !!(f.texto || f.responsable || f.prioridad || f.vencidas);
+            },
+
+            matchesFilters(act) {
+                const { texto, responsable, prioridad, vencidas } = this.state.filtros;
+                if (texto) {
+                    const q = texto.toLowerCase();
+                    const hay = `${act.nombre || ''} ${act.asignado_a_nombre || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                if (responsable === 'none') {
+                    if (act.asignado_a_id) return false;
+                } else if (responsable && String(act.asignado_a_id) !== String(responsable)) {
+                    return false;
+                }
+                if (prioridad && act.prioridad !== prioridad) return false;
+                if (vencidas && !this.isOverdue(act.fecha_fin, act.estado)) return false;
+                return true;
+            },
+
+            updateFilterUI() {
+                const f = this.state.filtros;
+                document.getElementById('filtro-texto').classList.toggle('filtro-activo', !!f.texto);
+                document.getElementById('filtro-responsable').classList.toggle('filtro-activo', !!f.responsable);
+                document.getElementById('filtro-prioridad').classList.toggle('filtro-activo', !!f.prioridad);
+                document.getElementById('btn-limpiar-filtros').disabled = !this.hasActiveFilters();
+
+                const todas = Object.values(this.state.actividades).flat();
+                const visibles = todas.filter(a => this.matchesFilters(a)).length;
+                document.getElementById('kanban-filtro-resumen').textContent =
+                    this.hasActiveFilters() ? `Mostrando ${visibles} de ${todas.length} tareas` : `${todas.length} tareas`;
             },
             // Helper: truncate name to maxLen characters (57 + "..." if exceeds)
             truncateName(nombre, maxLen = 60) {
@@ -3727,12 +3926,7 @@
                 body.innerHTML = '';
 
                 // Apply filters
-                const filteredItems = items.filter(act => {
-                    const { responsable, prioridad } = this.state.filtros;
-                    if (responsable && act.asignado_a_id != responsable) return false;
-                    if (prioridad && act.prioridad !== prioridad) return false;
-                    return true;
-                });
+                const filteredItems = items.filter(act => this.matchesFilters(act));
 
                 // Update counter with filtered count
                 counter.textContent = filteredItems.length;
@@ -3791,11 +3985,18 @@
                     </div>
                 `;
             },
+            setCreatePrioridad(valor) {
+                document.getElementById('kanban-create-prioridad').value = valor;
+                document.querySelectorAll('#kanban-create-prio-group button').forEach(b => {
+                    b.classList.toggle('active', b.dataset.v === valor);
+                });
+            },
+
             openCreateModal(estado) {
                 document.getElementById('kanban-create-estado').value = estado;
                 document.getElementById('kanban-create-nombre').value = '';
                 document.getElementById('kanban-create-descripcion').value = '';
-                document.getElementById('kanban-create-prioridad').value = 'MEDIA';
+                this.setCreatePrioridad('MEDIA');
                 document.getElementById('kanban-create-responsable').value = '';
                 document.getElementById('kanban-create-fecha-inicio').value = '';
                 document.getElementById('kanban-create-fecha-fin').value = '';
@@ -4170,28 +4371,26 @@
                 document.querySelectorAll('.kanban-column.drag-over').forEach(col => col.classList.remove('drag-over'));
             },
             applyFilters() {
-                const responsable = document.getElementById('filtro-responsable').value;
-                const prioridad = document.getElementById('filtro-prioridad').value;
-
-                this.state.filtros.responsable = responsable || null;
-                this.state.filtros.prioridad = prioridad || null;
+                this.state.filtros = {
+                    texto: document.getElementById('filtro-texto').value.trim(),
+                    responsable: document.getElementById('filtro-responsable').value || null,
+                    prioridad: document.getElementById('filtro-prioridad').value || null,
+                    vencidas: document.getElementById('filtro-vencidas').checked,
+                };
 
                 // Re-render all columns with updated filters
                 ['PENDIENTE', 'EN_PROGRESO', 'COMPLETADA', 'BLOQUEADA'].forEach(estado => {
                     this.renderColumn(estado, this.state.actividades[estado] || []);
                 });
+                this.updateFilterUI();
             },
 
             clearFilters() {
+                document.getElementById('filtro-texto').value = '';
                 document.getElementById('filtro-responsable').value = '';
                 document.getElementById('filtro-prioridad').value = '';
-                this.state.filtros.responsable = null;
-                this.state.filtros.prioridad = null;
-
-                // Re-render all columns without filters
-                ['PENDIENTE', 'EN_PROGRESO', 'COMPLETADA', 'BLOQUEADA'].forEach(estado => {
-                    this.renderColumn(estado, this.state.actividades[estado] || []);
-                });
+                document.getElementById('filtro-vencidas').checked = false;
+                this.applyFilters();
             },
 
             updateCounters() {
