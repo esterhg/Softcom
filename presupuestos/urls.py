@@ -88,6 +88,11 @@ urlpatterns = [
     # Presupuesto por Persona (límite mensual vs. solicitado en pagos)
     path('pagos/presupuesto-personal/', views_presupuesto_personal.dashboard_presupuesto_personal, name='dashboard_presupuesto_personal'),
 
+    # Presupuesto por Persona en pantalla / TV (token) y su configuración
+    path('pagos/presupuesto-personal/tv/', views_presupuesto_personal.dashboard_presupuesto_tv, name='dashboard_presupuesto_tv'),
+    path('pagos/presupuesto-personal/tv/api/', views_presupuesto_personal.dashboard_presupuesto_tv_api, name='dashboard_presupuesto_tv_api'),
+    path('pagos/presupuesto-personal/config/', views_presupuesto_personal.dashboard_presupuesto_config, name='dashboard_presupuesto_config'),
+
     # Dashboard por Proveedor
     path('proveedores/dashboard/', views_pagos.dashboard_proveedores, name='dashboard_proveedores'),
     path('proveedores/crear/', views_proveedores.proveedor_crear, name='proveedor_crear'),

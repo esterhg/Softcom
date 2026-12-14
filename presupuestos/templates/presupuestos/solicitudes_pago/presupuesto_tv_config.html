@@ -1,0 +1,130 @@
+{% extends "admin/base_site.html" %}
+{% load static l10n %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<style>
+    .config-container { max-width: 900px; margin: 0 auto; }
+    .config-section { background: var(--fiori-card-bg, #fff); border: 1px solid var(--fiori-border, #d9d9d9); border-radius: .5rem; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 .125rem .25rem rgba(0,0,0,.08); }
+    .config-section h3 { font-size: 1rem; font-weight: 600; margin: 0 0 1rem 0; padding-bottom: .75rem; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: .5rem; }
+    .config-section h3 i { color: #0070f2; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group { display: flex; flex-direction: column; gap: .3rem; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: .82rem; font-weight: 500; color: #32363a; }
+    .form-group input[type="text"], .form-group input[type="number"], .form-group select { padding: .5rem .75rem; border: 1px solid #d9d9d9; border-radius: 4px; font-size: .85rem; font-family: inherit; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: #0070f2; box-shadow: 0 0 0 2px rgba(0,112,242,.1); }
+    .form-group small { color: #6a6d70; font-size: .75rem; }
+    .checkbox-group { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .checkbox-item { display: flex; align-items: center; gap: .4rem; font-size: .85rem; }
+    .checkbox-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0070f2; }
+    .btn-row { display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; }
+    .btn-save { padding: .6rem 1.5rem; background: #0070f2; color: #fff; border: none; border-radius: 4px; font-weight: 600; font-size: .85rem; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; }
+    .btn-save:hover { background: #0059c7; }
+    .btn-preview { padding: .6rem 1.5rem; background: #fff; color: #0070f2; border: 1px solid #0070f2; border-radius: 4px; font-weight: 600; font-size: .85rem; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; }
+    .btn-preview:hover { background: #eff6ff; }
+    .btn-danger { padding: .5rem 1rem; background: #fff; color: #bb0000; border: 1px solid #bb0000; border-radius: 4px; font-weight: 600; font-size: .8rem; cursor: pointer; }
+    .url-box { display: flex; gap: .5rem; }
+    .url-box input { flex: 1; padding: .5rem .75rem; border: 1px solid #d9d9d9; border-radius: 4px; font-size: .8rem; background: #f8fafc; }
+    .hint { font-size: .8rem; color: #6a6d70; margin-bottom: 1rem; }
+</style>
+
+<div class="config-container">
+    <form method="post" action="{% url 'presupuestos:dashboard_presupuesto_config' %}">
+        {% csrf_token %}
+
+        <div class="config-section">
+            <h3><i class="fas fa-heading"></i> Identidad del Dashboard</h3>
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label for="titulo">Título</label>
+                    <input type="text" name="titulo" id="titulo" value="{{ config.titulo }}">
+                </div>
+                <div class="form-group full">
+                    <label for="subtitulo">Subtítulo</label>
+                    <input type="text" name="subtitulo" id="subtitulo" value="{{ config.subtitulo }}">
+                </div>
+            </div>
+        </div>
+
+        <div class="config-section">
+            <h3><i class="fas fa-table"></i> Tabla de Pagos, Límite y Dólar</h3>
+            <p class="hint">El dashboard se arma con la tabla de pagos elegida. El límite es de toda la tabla y se compara contra el total en Lempiras.</p>
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label for="solicitud">Tabla de pagos</label>
+                    <select name="solicitud" id="solicitud">
+                        <option value="">— La más reciente —</option>
+                        {% for s in solicitudes %}
+                        <option value="{{ s.pk }}" {% if config.solicitud_id == s.pk %}selected{% endif %}>#{{ s.pk }} · {{ s.fecha_solicitud|date:"d/m/Y" }} · {{ s.descripcion|truncatechars:60 }}</option>
+                        {% endfor %}
+                    </select>
+                    <small>Al elegir una tabla se guardan también su límite y su tasa. Si deja "La más reciente", esos dos campos no se guardan.</small>
+                </div>
+                <div class="form-group">
+                    <label for="monto_limite">Límite de la tabla (L)</label>
+                    <input type="number" step="0.01" min="0" name="monto_limite" id="monto_limite" value="{{ solicitud.limite_presupuesto|default_if_none:''|unlocalize }}" placeholder="Vacío o 0 quita el límite">
+                </div>
+                <div class="form-group">
+                    <label for="tasa">Valor del dólar (L por US$ 1)</label>
+                    <input type="number" step="0.0001" min="0" name="tasa" id="tasa" value="{{ solicitud.tasa_cambio_usd|default_if_none:''|unlocalize }}" placeholder="Ej: 26.1500">
+                </div>
+            </div>
+        </div>
+
+        <div class="config-section">
+            <h3><i class="fas fa-chart-line"></i> Diapositivas</h3>
+            <div class="checkbox-group">
+                <label class="checkbox-item"><input type="checkbox" name="mostrar_resumen" {% if config.mostrar_resumen %}checked{% endif %}> Resumen y límite</label>
+                <label class="checkbox-item"><input type="checkbox" name="mostrar_ranking" {% if config.mostrar_ranking %}checked{% endif %}> Mayor y menor solicitante (con foto)</label>
+                <label class="checkbox-item"><input type="checkbox" name="mostrar_personas" {% if config.mostrar_personas %}checked{% endif %}> Tabla por persona</label>
+                <label class="checkbox-item"><input type="checkbox" name="mostrar_requisiciones" {% if config.mostrar_requisiciones %}checked{% endif %}> Requisiciones más grandes</label>
+            </div>
+        </div>
+
+        <div class="config-section">
+            <h3><i class="fas fa-clock"></i> Tiempos</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="intervalo_refresh">Refresco de datos (segundos)</label>
+                    <input type="number" name="intervalo_refresh" id="intervalo_refresh" value="{{ config.intervalo_refresh }}" min="10" max="600">
+                </div>
+                <div class="form-group">
+                    <label for="segundos_slide">Segundos por diapositiva</label>
+                    <input type="number" name="segundos_slide" id="segundos_slide" value="{{ config.segundos_slide }}" min="5" max="120">
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button type="submit" class="btn-save"><i class="fas fa-save"></i> Guardar Configuración</button>
+            <a href="{% url 'presupuestos:dashboard_presupuesto_tv' %}" target="_blank" class="btn-preview"><i class="fas fa-external-link-alt"></i> Ver Dashboard</a>
+            <a href="{% url 'presupuestos:dashboard_presupuesto_personal' %}" class="btn-preview"><i class="fas fa-table-list"></i> Vista detallada</a>
+        </div>
+    </form>
+
+    <div class="config-section" style="margin-top: 1.5rem;">
+        <h3><i class="fas fa-link"></i> Enlace para la Pantalla (TV)</h3>
+        <p class="hint">Abra este enlace en la TV: no pide usuario. Quien tenga el enlace ve los montos, así que no lo comparta. Si se filtra, regenérelo y el anterior deja de funcionar.</p>
+        <div class="url-box">
+            <input type="text" id="url-tv" value="{{ url_tv }}" readonly onclick="this.select()">
+            <button type="button" class="btn-preview" onclick="copiarUrl()"><i class="fas fa-copy"></i> Copiar</button>
+        </div>
+        <form method="post" style="margin-top: 1rem;" onsubmit="return confirm('El enlace actual dejará de funcionar. ¿Regenerar?');">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="regenerar_token">
+            <button type="submit" class="btn-danger"><i class="fas fa-rotate"></i> Regenerar enlace</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function copiarUrl() {
+    var el = document.getElementById('url-tv');
+    el.select();
+    navigator.clipboard ? navigator.clipboard.writeText(el.value) : document.execCommand('copy');
+}
+</script>
+{% endblock %}

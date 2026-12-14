@@ -21,3 +21,14 @@ def items_pago_de_solicitud(solicitud_id):
                         'requisicion__partida__presupuesto_anual__moneda')
         .order_by('requisicion__cr8ca_requisicion', 'pk')
     )
+
+
+def fotos_por_usuario(user_ids):
+    """{user_id: url_foto} tomado de la ficha de personal (TecnicoPuesto.foto)."""
+    from mantenimiento.models import TecnicoPuesto
+    fotos = {}
+    qs = (TecnicoPuesto.objects.filter(user_id__in=list(user_ids), foto__isnull=False)
+          .exclude(foto=''))
+    for tp in qs:
+        fotos[tp.user_id] = tp.foto.url
+    return fotos

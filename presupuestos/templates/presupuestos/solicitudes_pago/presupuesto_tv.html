@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ config.titulo }} | SoftCom-CCG</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'Artifakt Element';
+            src: url('https://raw.githubusercontent.com/Autodesk/standard-surface/master/style/fonts/Artifakt/Artifakt%20Element%20Medium.woff2') format('woff2');
+            font-weight: 400; font-style: normal; font-display: swap;
+        }
+        @font-face {
+            font-family: 'Artifakt Element';
+            src: url('https://raw.githubusercontent.com/Autodesk/standard-surface/master/style/fonts/Artifakt/Artifakt%20Legend%20Bold.woff2') format('woff2');
+            font-weight: 700; font-style: normal; font-display: swap;
+        }
+        :root {
+            --fiori-primary: #0070f2;
+            --fiori-bg: #eff2f5;
+            --fiori-card-bg: #ffffff;
+            --fiori-text: #32363a;
+            --fiori-text-secondary: #6a6d70;
+            --fiori-border: #d9d9d9;
+            --fiori-success: #107e3e;
+            --fiori-warning: #e9730c;
+            --fiori-error: #bb0000;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            height: 100%; overflow: hidden;
+            font-family: 'Artifakt Element', 'Outfit', sans-serif;
+            background: var(--fiori-bg); color: var(--fiori-text);
+        }
+        .shell-bar {
+            position: fixed; top: 0; left: 0; right: 0; height: 2.75rem;
+            background: #354a5f; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 2rem; z-index: 200;
+        }
+        .shell-bar-title { font-size: 0.85rem; font-weight: 600; color: #fff; }
+        .shell-bar-right { display: flex; align-items: center; gap: 1.5rem; }
+        .shell-nav { display: flex; gap: 5px; }
+        .shell-nav .dot { width: 22px; height: 3px; background: rgba(255,255,255,0.25); cursor: pointer; transition: background .3s, width .3s; }
+        .shell-nav .dot.active { background: #fff; width: 34px; }
+        .shell-live { display: flex; align-items: center; gap: .4rem; font-size: .68rem; color: rgba(255,255,255,.8); text-transform: uppercase; letter-spacing: 1px; }
+        .shell-live .dot-green { width: 6px; height: 6px; background: #36db84; animation: blink 2s infinite; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+        .shell-time { font-size: .75rem; color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; }
+        .progress-track { position: fixed; top: 2.75rem; left: 0; right: 0; height: 3px; background: #d9d9d9; z-index: 199; }
+        .progress-bar { height: 100%; width: 0%; background: var(--fiori-primary); transition: width .1s linear; }
+
+        .slide {
+            position: fixed; top: calc(2.75rem + 3px); left: 0; right: 0; bottom: 0;
+            display: flex; flex-direction: column; justify-content: center;
+            padding: 1.5rem 4rem 2rem; opacity: 0; visibility: hidden; transition: opacity .5s ease;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+        .page-title { font-size: 1.75rem; font-weight: 700; margin-bottom: .35rem; position: relative; z-index: 2; }
+        .page-sub { font-size: .95rem; color: var(--fiori-text-secondary); margin-bottom: 1.5rem; position: relative; z-index: 2; }
+
+        .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+        .kpi-box { background: var(--fiori-card-bg); border: 1px solid var(--fiori-border); padding: 2.5rem 2rem; text-align: center; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+        .kpi-box .stripe { position: absolute; top: 0; left: 0; right: 0; height: 5px; }
+        .kpi-box.c1 .stripe { background: var(--fiori-primary); }
+        .kpi-box.c2 .stripe { background: #6a6d70; }
+        .kpi-box.c3 .stripe { background: var(--fiori-success); }
+        .kpi-box.c4 .stripe { background: var(--fiori-warning); }
+        .kpi-box.bad .stripe { background: var(--fiori-error); }
+        .kpi-icon { font-size: 2rem; margin-bottom: 1rem; }
+        .kpi-box.c1 .kpi-icon, .kpi-box.c1 .kpi-number { color: var(--fiori-primary); }
+        .kpi-box.c2 .kpi-icon { color: #6a6d70; }
+        .kpi-box.c3 .kpi-icon, .kpi-box.c3 .kpi-number { color: var(--fiori-success); }
+        .kpi-box.c4 .kpi-icon, .kpi-box.c4 .kpi-number { color: var(--fiori-warning); }
+        .kpi-box.bad .kpi-icon, .kpi-box.bad .kpi-number { color: var(--fiori-error); }
+        .kpi-number { font-size: 3.4rem; font-weight: 800; line-height: 1.05; margin-bottom: .75rem; white-space: nowrap; }
+        .kpi-label { font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; color: var(--fiori-text-secondary); font-weight: 600; }
+
+        .limit-wrap { margin-top: 2rem; background: var(--fiori-card-bg); border: 1px solid var(--fiori-border); padding: 1.25rem 1.75rem; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+        .limit-wrap.over { border-color: var(--fiori-error); background: #fff5f5; }
+        .limit-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .6rem; font-size: 1.05rem; }
+        .big-bar { height: 22px; background: #e5e7eb; overflow: hidden; }
+        .big-bar > span { display: block; height: 100%; background: var(--fiori-success); transition: width .6s; }
+        .big-bar.warn > span { background: var(--fiori-warning); }
+        .big-bar.over > span { background: var(--fiori-error); }
+        .chip { display: inline-block; padding: .3rem .8rem; font-size: .9rem; font-weight: 700; }
+        .chip.ok { background: #dcfce7; color: #166534; }
+        .chip.warn { background: #fef3c7; color: #92400e; }
+        .chip.over { background: #fee2e2; color: #991b1b; }
+        .chip.none { background: #f1f5f9; color: #475569; }
+        .note { margin-top: .9rem; font-size: .85rem; color: var(--fiori-text-secondary); }
+
+        .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 1000px; margin: 0 auto; width: 100%; position: relative; z-index: 2; }
+        .hero { background: rgba(255,255,255,.95); border: 1px solid var(--fiori-border); padding: 1.5rem; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.06); position: relative; }
+        .hero .stripe { position: absolute; top: 0; left: 0; right: 0; height: 5px; }
+        .hero img.photo { display: none; width: 120px; height: 120px; object-fit: cover; margin: 0 auto .5rem; }
+        .hero .ph { width: 120px; height: 120px; margin: 0 auto .5rem; background: #f0f4f8; color: var(--fiori-text-secondary); display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+        .hero .tag { font-size: .75rem; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin: .4rem 0; }
+        .hero .name { font-size: 1.4rem; font-weight: 800; margin-bottom: .3rem; }
+        .hero .amount { font-size: 2.4rem; font-weight: 800; white-space: nowrap; }
+        .hero .detail { font-size: .85rem; color: var(--fiori-text-secondary); margin-top: .3rem; }
+        .hero.max .stripe { background: var(--fiori-warning); } .hero.max .tag, .hero.max .amount { color: var(--fiori-warning); } .hero.max img.photo { border: 3px solid var(--fiori-warning); }
+        .hero.min .stripe { background: var(--fiori-success); } .hero.min .tag, .hero.min .amount { color: var(--fiori-success); } .hero.min img.photo { border: 3px solid var(--fiori-success); }
+        .top3 { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin: 1.25rem auto 0; max-width: 1000px; position: relative; z-index: 2; }
+        .top3-title { width: 100%; font-size: .85rem; font-weight: 700; color: var(--fiori-text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+        .top3-card { background: var(--fiori-card-bg); border: 1px solid var(--fiori-border); padding: .75rem 1.25rem; display: flex; align-items: center; gap: .85rem; box-shadow: 0 1px 4px rgba(0,0,0,.04); min-width: 300px; }
+        .top3-card .medal { font-size: 1.5rem; color: var(--fiori-warning); }
+        .top3-card img, .top3-card .ph2 { width: 64px; height: 64px; object-fit: cover; border: 2px solid var(--fiori-border); background: #f0f4f8; display: flex; align-items: center; justify-content: center; color: var(--fiori-text-secondary); font-size: 1.4rem; }
+
+        .table-box { background: var(--fiori-card-bg); border: 1px solid var(--fiori-border); overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+        .fiori-table { width: 100%; border-collapse: collapse; font-size: 1.05rem; }
+        .fiori-table th { background: #f0f4f8; padding: .9rem 1.25rem; text-align: left; font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--fiori-border); }
+        .fiori-table td { padding: .6rem 1.25rem; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+        .fiori-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .avatar { width: 40px; height: 40px; object-fit: cover; margin-right: .75rem; vertical-align: middle; border: 1px solid var(--fiori-border); }
+        .avatar-ph { display: inline-flex; width: 40px; height: 40px; margin-right: .75rem; vertical-align: middle; background: #f0f4f8; color: var(--fiori-text-secondary); align-items: center; justify-content: center; }
+        .mini-bar { height: 8px; background: #e5e7eb; min-width: 140px; }
+        .mini-bar > span { display: block; height: 100%; background: var(--fiori-primary); }
+        .badge-usd { display: inline-block; padding: .15rem .5rem; font-size: .75rem; font-weight: 700; background: #eff6ff; color: #1d4ed8; }
+
+        .empty { text-align: center; color: var(--fiori-text-secondary); font-size: 1.3rem; }
+
+        .toast-container { position: fixed; top: 3.5rem; right: 2rem; z-index: 300; display: flex; flex-direction: column; gap: .5rem; }
+        .toast { background: var(--fiori-card-bg); border: 1px solid var(--fiori-border); border-left: 4px solid var(--fiori-primary); padding: 1rem 1.5rem; box-shadow: 0 4px 16px rgba(0,0,0,.12); display: flex; align-items: center; gap: .75rem; font-size: .85rem; animation: toastIn .4s ease; max-width: 420px; }
+        .toast.danger { border-left-color: var(--fiori-error); }
+        .toast.fade-out { animation: toastOut .4s ease forwards; }
+        .toast i { font-size: 1.25rem; color: var(--fiori-primary); }
+        .toast.danger i { color: var(--fiori-error); }
+        .toast .toast-title { font-weight: 700; font-size: .8rem; margin-bottom: .15rem; }
+        .toast .toast-body { font-size: .78rem; color: var(--fiori-text-secondary); }
+        @keyframes toastIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateX(100%); } }
+    </style>
+</head>
+<body>
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="shell-bar">
+        <span class="shell-bar-title" id="shell-title">{{ config.titulo }}</span>
+        <div class="shell-bar-right">
+            <span class="shell-time" id="last-sync" style="font-size:.68rem; color:rgba(255,255,255,.5);">—</span>
+            <div class="shell-nav" id="shell-nav"></div>
+            <div class="shell-live"><span class="dot-green"></span> En vivo</div>
+            <span class="shell-time" id="shell-time">--:--</span>
+        </div>
+    </div>
+    <div class="progress-track"><div class="progress-bar" id="pbar"></div></div>
+
+    <!-- Sin datos -->
+    <div class="slide active" data-slide="vacio" id="slide-vacio">
+        <div class="empty"><i class="fas fa-circle-notch fa-spin"></i> Cargando…</div>
+    </div>
+
+    <!-- 1: Resumen y límite -->
+    <div class="slide" data-slide="resumen">
+        <div class="page-title" id="s1-title">Resumen de la Tabla de Pagos</div>
+        <div class="page-sub" id="s1-sub"></div>
+        <div class="kpi-row">
+            <div class="kpi-box c1"><div class="stripe"></div><div class="kpi-icon"><i class="fas fa-file-invoice-dollar"></i></div><div class="kpi-number" id="v-total">—</div><div class="kpi-label">Total Solicitado</div></div>
+            <div class="kpi-box c2"><div class="stripe"></div><div class="kpi-icon"><i class="fas fa-gauge-high"></i></div><div class="kpi-number" id="v-limite">—</div><div class="kpi-label">Límite de la Tabla</div></div>
+            <div class="kpi-box c3" id="box-disp"><div class="stripe"></div><div class="kpi-icon"><i class="fas fa-wallet"></i></div><div class="kpi-number" id="v-disp">—</div><div class="kpi-label" id="l-disp">Disponible</div></div>
+            <div class="kpi-box c4" id="box-pct"><div class="stripe"></div><div class="kpi-icon"><i class="fas fa-bullseye"></i></div><div class="kpi-number" id="v-pct">—</div><div class="kpi-label">Del Límite Usado</div></div>
+        </div>
+        <div class="limit-wrap" id="limit-wrap">
+            <div class="limit-head"><div id="limit-text"></div><div id="limit-chip"></div></div>
+            <div class="big-bar" id="big-bar"><span id="big-fill" style="width:0%"></span></div>
+        </div>
+        <div class="note" id="note-usd"></div>
+    </div>
+
+    <!-- 2: Mayor y menor -->
+    <div class="slide" data-slide="ranking" id="slide-ranking">
+        <div class="page-title">Quién Más y Quién Menos Ha Solicitado</div>
+        <div class="page-sub" id="s2-sub"></div>
+        <div class="duo">
+            <div class="hero max">
+                <div class="stripe"></div>
+                <img class="photo" id="max-photo" alt="">
+                <div class="ph" id="max-ph"><i class="fas fa-user"></i></div>
+                <div class="tag"><i class="fas fa-arrow-trend-up"></i> Mayor Solicitado</div>
+                <div class="name" id="max-name">—</div>
+                <div class="amount" id="max-amount">—</div>
+                <div class="detail" id="max-detail"></div>
+            </div>
+            <div class="hero min">
+                <div class="stripe"></div>
+                <img class="photo" id="min-photo" alt="">
+                <div class="ph" id="min-ph"><i class="fas fa-user"></i></div>
+                <div class="tag"><i class="fas fa-arrow-trend-down"></i> Menor Solicitado</div>
+                <div class="name" id="min-name">—</div>
+                <div class="amount" id="min-amount">—</div>
+                <div class="detail" id="min-detail"></div>
+            </div>
+        </div>
+        <div class="top3" id="top3"></div>
+    </div>
+
+    <!-- 3: Por persona -->
+    <div class="slide" data-slide="personas">
+        <div class="page-title">Solicitado por Persona</div>
+        <div class="page-sub" id="s3-sub"></div>
+        <div class="table-box">
+            <table class="fiori-table">
+                <thead><tr><th>Persona</th><th class="num">Requisiciones</th><th class="num">Total (L)</th><th>% de la Tabla</th></tr></thead>
+                <tbody id="tbody-personas"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 4: Requisiciones más grandes -->
+    <div class="slide" data-slide="requisiciones">
+        <div class="page-title">Requisiciones Más Grandes</div>
+        <div class="page-sub" id="s4-sub"></div>
+        <div class="table-box">
+            <table class="fiori-table">
+                <thead><tr><th>Requisición</th><th>Asunto</th><th>Solicitante</th><th>Proveedor</th><th class="num">Monto (L)</th></tr></thead>
+                <tbody id="tbody-reqs"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        'use strict';
+        var API = '{{ api_url|escapejs }}';
+        var SLIDE_MS = {{ config.segundos_slide }} * 1000;
+        var refreshMs = {{ config.intervalo_refresh }} * 1000;
+        var active = [], idx = 0, pStart = Date.now(), prevTotal = null, prevExcedido = null, timerRefresh = null;
+
+        function allSlides() { return Array.from(document.querySelectorAll('.slide')); }
+        function $(id) { return document.getElementById(id); }
+        function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+        function money(n) { return 'L ' + Number(n || 0).toLocaleString('es-HN', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+
+        function buildNav() {
+            var nav = $('shell-nav'); nav.innerHTML = '';
+            active.forEach(function (_, i) {
+                var d = document.createElement('div');
+                d.className = 'dot' + (i === idx ? ' active' : '');
+                d.onclick = function () { goTo(i); };
+                nav.appendChild(d);
+            });
+        }
+        function goTo(i) {
+            allSlides().forEach(function (s) { s.classList.remove('active'); });
+            idx = i;
+            if (active[idx]) active[idx].classList.add('active');
+            document.querySelectorAll('.shell-nav .dot').forEach(function (d, j) { d.classList.toggle('active', j === idx); });
+            pStart = Date.now();
+        }
+        function next() { if (active.length > 1) goTo((idx + 1) % active.length); }
+
+        setInterval(function () {
+            var elapsed = Date.now() - pStart;
+            $('pbar').style.width = Math.min(elapsed / SLIDE_MS * 100, 100) + '%';
+            if (elapsed >= SLIDE_MS) next();
+        }, 200);
+
+        function clock() { $('shell-time').textContent = new Date().toLocaleTimeString('es-HN', {hour: '2-digit', minute: '2-digit'}); }
+        setInterval(clock, 30000); clock();
+
+        function showToast(title, body, danger) {
+            var t = document.createElement('div');
+            t.className = 'toast' + (danger ? ' danger' : '');
+            t.innerHTML = '<i class="fas ' + (danger ? 'fa-triangle-exclamation' : 'fa-bell') + '"></i><div><div class="toast-title">' + esc(title) + '</div><div class="toast-body">' + esc(body) + '</div></div>';
+            $('toast-container').appendChild(t);
+            setTimeout(function () { t.classList.add('fade-out'); setTimeout(function () { t.remove(); }, 400); }, 8000);
+        }
+
+        function fetchData() {
+            fetch(API).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(render).catch(function (e) { console.error(e); });
+        }
+
+        function photo(imgId, phId, url) {
+            var img = $(imgId), ph = $(phId);
+            if (url) { img.src = url; img.style.display = 'block'; ph.style.display = 'none'; }
+            else { img.style.display = 'none'; ph.style.display = 'flex'; }
+        }
+        function avatar(url) {
+            return url ? '<img class="avatar" src="' + esc(url) + '" alt="">' : '<span class="avatar-ph"><i class="fas fa-user"></i></span>';
+        }
+
+        function render(data) {
+            var cfg = data.config;
+            $('shell-title').textContent = cfg.titulo;
+            var sl = allSlides();
+            active = [];
+
+            if (!data.solicitud) {
+                $('slide-vacio').innerHTML = '<div class="empty">No hay tablas de pago para mostrar.</div>';
+                active.push(sl[0]);
+            } else {
+                var r = data.resumen, sub = 'Tabla #' + data.solicitud.id + ' · ' + data.solicitud.descripcion + ' · ' + data.solicitud.fecha;
+                ['s1-sub', 's2-sub', 's3-sub', 's4-sub'].forEach(function (id) { $(id).textContent = sub; });
+                $('s1-title').textContent = cfg.subtitulo || 'Resumen de la Tabla de Pagos';
+
+                if (prevTotal !== null && r.total > prevTotal) showToast('Nuevo monto solicitado', 'La tabla subió ' + money(r.total - prevTotal));
+                if (prevExcedido === false && r.excedido) showToast('Límite excedido', 'La tabla superó el límite por ' + money(r.exceso), true);
+                prevTotal = r.total; prevExcedido = r.excedido;
+
+                if (cfg.mostrar_resumen) { active.push(sl[1]); drawResumen(r); }
+                if (cfg.mostrar_ranking && data.mayor) { active.push(sl[2]); drawRanking(data); }
+                if (cfg.mostrar_personas && data.personas.length) { active.push(sl[3]); drawPersonas(data.personas); }
+                if (cfg.mostrar_requisiciones && data.requisiciones.length) { active.push(sl[4]); drawReqs(data.requisiciones); }
+                if (!active.length) { active.push(sl[0]); $('slide-vacio').innerHTML = '<div class="empty">Active al menos una diapositiva en la configuración.</div>'; }
+            }
+
+            $('last-sync').textContent = 'Actualizado: ' + new Date().toLocaleString('es-HN', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+            buildNav();
+            if (idx >= active.length) idx = 0;
+            sl.forEach(function (s) { s.classList.remove('active'); });
+            if (active[idx]) active[idx].classList.add('active');
+        }
+
+        function drawResumen(r) {
+            $('v-total').textContent = money(r.total);
+            var hay = r.limite != null;
+            $('v-limite').textContent = hay ? money(r.limite) : 'Sin límite';
+            var box = $('box-disp'), lim = $('limit-wrap'), bar = $('big-bar');
+            box.className = 'kpi-box ' + (r.excedido ? 'bad' : 'c3');
+            lim.className = 'limit-wrap' + (r.excedido ? ' over' : '');
+            var nivel = r.excedido ? 'over' : (hay && r.porcentaje >= 80 ? 'warn' : '');
+            bar.className = 'big-bar ' + nivel;
+            if (!hay) {
+                $('v-disp').textContent = '—'; $('l-disp').textContent = 'Disponible';
+                $('v-pct').textContent = '—';
+                $('big-fill').style.width = '0%';
+                $('limit-text').innerHTML = '<strong>Total solicitado:</strong> ' + money(r.total);
+                $('limit-chip').innerHTML = '<span class="chip none">Sin límite definido</span>';
+            } else {
+                $('v-disp').textContent = money(r.excedido ? r.exceso : r.disponible);
+                $('l-disp').textContent = r.excedido ? 'Excedido por' : 'Disponible';
+                $('v-pct').textContent = r.porcentaje + '%';
+                $('big-fill').style.width = Math.min(r.porcentaje, 100) + '%';
+                $('limit-text').innerHTML = '<strong>' + money(r.total) + '</strong> de ' + money(r.limite);
+                $('limit-chip').innerHTML = r.excedido ? '<span class="chip over"><i class="fas fa-circle-exclamation"></i> Límite excedido</span>'
+                    : (r.porcentaje >= 80 ? '<span class="chip warn">Cerca del límite</span>' : '<span class="chip ok">Dentro del límite</span>');
+            }
+            var n = r.num_personas + ' personas · ' + r.num_requisiciones + ' requisiciones';
+            if (r.total_usd > 0) n += ' · US$ ' + Number(r.total_usd).toLocaleString('es-HN', {minimumFractionDigits: 2}) + (r.tasa ? ' a L ' + r.tasa + ' por dólar' : '');
+            if (r.pendientes_tasa) n += ' · ' + r.pendientes_tasa + ' pago(s) en dólares sin tasa, no incluidos en el total';
+            $('note-usd').textContent = n;
+        }
+
+        function drawRanking(data) {
+            var mx = data.mayor, mn = data.menor;
+            $('max-name').textContent = mx.nombre;
+            $('max-amount').textContent = money(mx.total);
+            $('max-detail').textContent = mx.num_requisiciones + ' requisición(es) · ' + mx.porcentaje_tabla + '% de la tabla';
+            photo('max-photo', 'max-ph', mx.foto);
+            if (mn) {
+                $('min-name').textContent = mn.nombre;
+                $('min-amount').textContent = money(mn.total);
+                $('min-detail').textContent = mn.num_requisiciones + ' requisición(es) · ' + mn.porcentaje_tabla + '% de la tabla';
+                photo('min-photo', 'min-ph', mn.foto);
+            } else {
+                $('min-name').textContent = '—'; $('min-amount').textContent = '—';
+                $('min-detail').textContent = 'Solo hay una persona con pagos'; photo('min-photo', 'min-ph', null);
+            }
+            var medals = ['1', '2', '3'];
+            var h = '<div class="top3-title">Top 3 — Mayor Monto Solicitado</div>';
+            data.top3.forEach(function (p, i) {
+                h += '<div class="top3-card"><span class="medal"><i class="fas fa-medal"></i> ' + medals[i] + '</span>' +
+                    (p.foto ? '<img src="' + esc(p.foto) + '" alt="">' : '<div class="ph2"><i class="fas fa-user"></i></div>') +
+                    '<div style="flex:1;"><div style="font-weight:700; font-size:.95rem;">' + esc(p.nombre) + '</div><div style="font-size:.75rem; color:var(--fiori-text-secondary);">' + p.num_requisiciones + ' requisición(es)</div></div>' +
+                    '<div style="font-size:1.2rem; font-weight:800; color:var(--fiori-primary); white-space:nowrap;">' + money(p.total) + '</div></div>';
+            });
+            $('top3').innerHTML = h;
+        }
+
+        function drawPersonas(personas) {
+            var h = '';
+            personas.slice(0, 12).forEach(function (p) {
+                h += '<tr><td>' + avatar(p.foto) + '<strong>' + esc(p.nombre) + '</strong></td><td class="num">' + p.num_requisiciones + '</td><td class="num"><strong>' + money(p.total) + '</strong></td>' +
+                    '<td><div class="mini-bar"><span style="width:' + Math.min(p.porcentaje_tabla, 100) + '%"></span></div><small style="color:var(--fiori-text-secondary)">' + p.porcentaje_tabla + '%</small></td></tr>';
+            });
+            $('tbody-personas').innerHTML = h;
+        }
+
+        function drawReqs(reqs) {
+            var h = '';
+            reqs.forEach(function (r) {
+                h += '<tr><td><strong>' + esc(r.numero) + '</strong></td><td>' + esc(r.asunto.slice(0, 60)) + '</td><td>' + esc(r.persona) + '</td><td>' + esc(r.proveedor) + '</td>' +
+                    '<td class="num"><strong>' + (r.sin_tasa ? 'Sin tasa' : money(r.monto)) + '</strong>' + (r.es_usd ? ' <span class="badge-usd">US$ ' + Number(r.monto_original).toLocaleString('es-HN', {minimumFractionDigits: 2}) + '</span>' : '') + '</td></tr>';
+            });
+            $('tbody-reqs').innerHTML = h;
+        }
+
+        fetchData();
+        setInterval(fetchData, refreshMs);
+    })();
+    </script>
+</body>
+</html>
