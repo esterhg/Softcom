@@ -961,6 +961,18 @@ class SolicitudPago(models.Model):
         verbose_name="Solicitante"
     )
     estado = models.CharField(max_length=20, choices=ESTADOS, default='ABIERTA')
+    limite_presupuesto = models.DecimalField(
+        max_digits=15, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(Decimal('0'))],
+        verbose_name="Límite de la tabla (HNL)",
+        help_text="Tope en Lempiras para el total solicitado en esta tabla de pagos."
+    )
+    tasa_cambio_usd = models.DecimalField(
+        max_digits=12, decimal_places=4, null=True, blank=True,
+        validators=[MinValueValidator(Decimal('0.0001'))],
+        verbose_name="Tasa de cambio USD→HNL",
+        help_text="Lempiras por dólar, para convertir las requisiciones en dólares de esta tabla."
+    )
     
     creado_en = models.DateTimeField(auto_now_add=True)
     actualizado_en = models.DateTimeField(auto_now=True)
