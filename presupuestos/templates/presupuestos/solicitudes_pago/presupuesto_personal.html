@@ -1,0 +1,238 @@
+{% load humanize l10n %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presupuesto por Persona | Energy</title>
+    <style>
+      @font-face {
+        font-family: 'Artifakt Element';
+        src: url('https://raw.githubusercontent.com/Autodesk/standard-surface/master/style/fonts/Artifakt/Artifakt%20Element%20Medium.woff2') format('woff2');
+        font-weight: 400; font-style: normal; font-display: swap;
+      }
+      @font-face {
+        font-family: 'Artifakt Element';
+        src: url('https://raw.githubusercontent.com/Autodesk/standard-surface/master/style/fonts/Artifakt/Artifakt%20Legend%20Bold.woff2') format('woff2');
+        font-weight: 700; font-style: normal; font-display: swap;
+      }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --fiori-primary: #0070f2;
+            --fiori-bg: #eff2f5;
+            --fiori-card-bg: #ffffff;
+            --fiori-text: #32363a;
+            --fiori-text-secondary: #6a6d70;
+            --fiori-border: #d9d9d9;
+            --fiori-success: #107e3e;
+            --fiori-warning: #e9730c;
+            --fiori-error: #bb0000;
+        }
+        body { font-family: 'Artifakt Element', 'Outfit', sans-serif; background: var(--fiori-bg); color: var(--fiori-text); margin: 0; }
+        .page { max-width: 1400px; margin: 0 auto; padding: 1.5rem; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.25rem; }
+        .page-header h1 { font-size: 1.5rem; margin: 0; font-weight: 700; }
+        .page-header p { margin: 0; color: var(--fiori-text-secondary); font-size: .875rem; }
+        .sap-card { background: var(--fiori-card-bg); border: 1px solid var(--fiori-border); border-radius: .5rem; box-shadow: 0 .125rem .25rem rgba(0,0,0,.08); }
+        .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+        .kpi { padding: 1rem 1.25rem; transition: transform .15s, border-color .15s; }
+        .kpi:hover { transform: translateY(-4px); border-color: var(--fiori-primary); }
+        .kpi .label { font-size: .75rem; color: var(--fiori-text-secondary); text-transform: uppercase; letter-spacing: .03em; }
+        .kpi .value { font-size: 1.6rem; font-weight: 700; }
+        .kpi.danger { border-color: var(--fiori-error); }
+        .kpi.danger .value { color: var(--fiori-error); }
+        .btn-fiori { background: var(--fiori-primary); color: #fff; border: 1px solid var(--fiori-primary); border-radius: 4px; }
+        .btn-fiori:hover { background: #0058c0; color: #fff; }
+        .btn-sec { background: #fff; color: var(--fiori-text); border: 1px solid var(--fiori-border); border-radius: 4px; }
+        .btn-sec:hover { background: #f0f4f8; }
+        .toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+        table.sap-table { width: 100%; border-collapse: collapse; }
+        table.sap-table th { background: #f0f4f8; border-bottom: 1px solid var(--fiori-border); padding: .65rem .85rem; font-size: .8rem; text-align: left; white-space: nowrap; }
+        table.sap-table td { padding: .65rem .85rem; border-bottom: 1px solid #eef0f2; vertical-align: middle; font-size: .875rem; }
+        table.sap-table tbody tr.persona:hover { background: #f7f9fb; }
+        .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .persona { cursor: pointer; }
+        .bar { height: 10px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+        .bar > span { display: block; height: 100%; background: var(--fiori-success); }
+        .bar.warn > span { background: var(--fiori-warning); }
+        .bar.over > span { background: var(--fiori-error); }
+        .bar.mini { height: 6px; min-width: 100px; }
+        .bar.mini > span { background: var(--fiori-primary); }
+        .badge-st { display: inline-block; padding: .15rem .55rem; border-radius: 4px; font-size: .75rem; font-weight: 600; }
+        .st-ok { background: #dcfce7; color: #166534; }
+        .st-warn { background: #fef3c7; color: #92400e; }
+        .st-over { background: #fee2e2; color: #991b1b; }
+        .st-none { background: #f1f5f9; color: #475569; }
+        .st-SOLICITADO { background: #eff6ff; color: #1d4ed8; }
+        .st-APROBADO { background: #fef3c7; color: #92400e; }
+        .st-PAGADO { background: #dcfce7; color: #166534; }
+        .detalle td { background: #fafbfc; }
+        .detalle table { width: 100%; }
+        .detalle th { font-size: .75rem; color: var(--fiori-text-secondary); padding: .35rem .6rem; border-bottom: 1px solid var(--fiori-border); }
+        .detalle td.inner { padding: .35rem .6rem; border-bottom: 1px solid #eef0f2; font-size: .8rem; }
+        .chev { transition: transform .15s; color: var(--fiori-text-secondary); }
+        .persona.abierta .chev { transform: rotate(90deg); }
+        .limite-panel { padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+        .limite-panel.over { border-color: var(--fiori-error); background: #fff5f5; }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="page-header">
+        <div>
+            <h1>Presupuesto por Persona</h1>
+            <p>Requisiciones y monto solicitado por persona en la tabla de pagos elegida, contra el límite de la tabla.</p>
+        </div>
+        <div>
+            <a href="{% url 'presupuestos:dashboard_pagos' %}" class="btn btn-sec btn-sm"><i class="fas fa-arrow-left"></i> Solicitudes de Pago</a>
+        </div>
+    </div>
+
+    <form method="get" class="sap-card toolbar">
+        <div style="min-width:320px">
+            <label class="form-label small mb-1">Tabla de pagos</label>
+            <select name="solicitud" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">Seleccione una tabla de pagos...</option>
+                {% for s in solicitudes %}
+                <option value="{{ s.pk }}" {% if solicitud and solicitud.pk == s.pk %}selected{% endif %}>#{{ s.pk }} · {{ s.fecha_solicitud|date:"d/m/Y" }} · {{ s.descripcion|truncatechars:50 }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+
+    {% if solicitud %}
+    <form method="post" class="sap-card toolbar">
+        {% csrf_token %}
+        <input type="hidden" name="solicitud" value="{{ solicitud.pk }}">
+        <div>
+            <label class="form-label small mb-1">Límite de la tabla (L)</label>
+            <input type="number" step="0.01" min="0" name="monto_limite" value="{{ limite|default_if_none:''|unlocalize }}" class="form-control form-control-sm" placeholder="Ej: 500000.00">
+        </div>
+        <button type="submit" class="btn btn-fiori btn-sm"><i class="fas fa-gauge-high"></i> Guardar límite</button>
+        <div class="small text-muted">Vacío o 0 quita el límite.</div>
+    </form>
+
+    <form method="post" class="sap-card toolbar">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="tasa">
+        <input type="hidden" name="solicitud" value="{{ solicitud.pk }}">
+        <div>
+            <label class="form-label small mb-1">Valor del dólar (Lempiras por US$ 1)</label>
+            <input type="number" step="0.0001" min="0" name="tasa" value="{{ tasa|default_if_none:''|unlocalize }}" class="form-control form-control-sm" placeholder="Ej: 26.1500">
+        </div>
+        <button type="submit" class="btn btn-fiori btn-sm"><i class="fas fa-rotate"></i> Convertir y guardar</button>
+        <div class="small text-muted">Las requisiciones en dólares se convierten a Lempiras con esta tasa. Todos los montos se muestran en L.</div>
+        {% if pendientes_tasa %}
+        <div class="w-100"><span class="badge-st st-over"><i class="fas fa-triangle-exclamation"></i> {{ pendientes_tasa }} pago(s) en dólares sin convertir. Ingrese la tasa para incluirlos en los totales.</span></div>
+        {% endif %}
+    </form>
+
+    <div class="sap-card limite-panel {% if excedido %}over{% endif %}">
+        <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+            <div>
+                <strong>Total solicitado:</strong> L {{ total_general|floatformat:2|intcomma }}
+                {% if limite %}de L {{ limite|floatformat:2|intcomma }}{% endif %}
+            </div>
+            <div>
+                {% if not limite %}<span class="badge-st st-none">Sin límite definido</span>
+                {% elif excedido %}<span class="badge-st st-over"><i class="fas fa-circle-exclamation"></i> Límite excedido por L {{ exceso|floatformat:2|intcomma }}</span>
+                {% elif porcentaje >= 80 %}<span class="badge-st st-warn">Cerca del límite · disponible L {{ disponible|floatformat:2|intcomma }}</span>
+                {% else %}<span class="badge-st st-ok">Dentro del límite · disponible L {{ disponible|floatformat:2|intcomma }}</span>{% endif %}
+            </div>
+        </div>
+        {% if limite %}
+        <div class="bar {% if excedido %}over{% elif porcentaje >= 80 %}warn{% endif %}"><span style="width: {{ barra }}%"></span></div>
+        <small class="text-muted">{{ porcentaje }}% del límite usado</small>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="kpis">
+        <div class="sap-card kpi {% if excedido %}danger{% endif %}"><div class="label">Total solicitado (L)</div><div class="value">{{ total_general|floatformat:2|intcomma }}</div></div>
+        <div class="sap-card kpi"><div class="label">Total en dólares (original)</div><div class="value">US$ {{ total_usd|floatformat:2|intcomma }}</div></div>
+        <div class="sap-card kpi"><div class="label">Personas</div><div class="value">{{ personas|length }}</div></div>
+        <div class="sap-card kpi"><div class="label">Requisiciones</div><div class="value">{{ total_requisiciones }}</div></div>
+    </div>
+
+    <div class="sap-card" style="overflow-x:auto;">
+        <table class="sap-table">
+            <thead>
+                <tr>
+                    <th style="width:28px"></th>
+                    <th>Persona</th>
+                    <th class="num">Requisiciones</th>
+                    <th class="num">Total solicitado (L)</th>
+                    <th>% de la tabla</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for p in personas %}
+                <tr class="persona" data-target="det-{{ forloop.counter }}">
+                    <td><i class="fas fa-chevron-right chev"></i></td>
+                    <td><strong>{{ p.nombre }}</strong></td>
+                    <td class="num">{{ p.requisiciones|length }}</td>
+                    <td class="num"><strong>{{ p.total|floatformat:2|intcomma }}</strong></td>
+                    <td>
+                        <div class="bar mini"><span style="width: {{ p.porcentaje_tabla|unlocalize }}%"></span></div>
+                        <small class="text-muted">{{ p.porcentaje_tabla }}%</small>
+                    </td>
+                </tr>
+                <tr class="detalle" id="det-{{ forloop.counter }}" style="display:none;">
+                    <td></td>
+                    <td colspan="4">
+                        <table>
+                            <thead><tr><th>Requisición</th><th>Asunto</th><th>Proveedor</th><th>Pagos (solicitud · concepto · estatus)</th><th class="num">Monto (L)</th></tr></thead>
+                            <tbody>
+                            {% for r in p.requisiciones %}
+                                <tr>
+                                    <td class="inner"><strong>{{ r.numero }}</strong></td>
+                                    <td class="inner">{{ r.asunto|truncatechars:60 }}</td>
+                                    <td class="inner">{{ r.proveedor }}</td>
+                                    <td class="inner">
+                                        {% for pg in r.pagos %}
+                                        <div>
+                                            <a href="{% url 'presupuestos:detalle_solicitud_pago' pg.solicitud_id %}">#{{ pg.solicitud_id }}</a>
+                                            · {{ pg.descripcion }}
+                                            <span class="badge-st st-{{ pg.estatus }}">{{ pg.estatus }}</span>
+                                            <span class="text-muted">{% if pg.es_usd %}US$ {{ pg.monto_original|floatformat:2|intcomma }}{% if pg.monto is not None %} → L {{ pg.monto|floatformat:2|intcomma }}{% else %} · sin tasa{% endif %}{% else %}L {{ pg.monto|floatformat:2|intcomma }}{% endif %}</span>
+                                        </div>
+                                        {% endfor %}
+                                    </td>
+                                    <td class="inner num">{% if r.sin_tasa %}<span class="badge-st st-over">Sin tasa</span> {% endif %}<strong>{{ r.monto|floatformat:2|intcomma }}</strong>{% if r.es_usd %}<div class="text-muted small">US$ {{ r.monto_original|floatformat:2|intcomma }}</div>{% endif %}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">{% if solicitud %}La tabla no tiene pagos activos.{% else %}Seleccione una tabla de pagos.{% endif %}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+document.querySelectorAll('tr.persona').forEach(function (tr) {
+    tr.addEventListener('click', function () {
+        var det = document.getElementById(tr.dataset.target);
+        var abierto = det.style.display !== 'none';
+        det.style.display = abierto ? 'none' : 'table-row';
+        tr.classList.toggle('abierta', !abierto);
+    });
+});
+
+{% for m in messages %}
+Swal.fire({toast: true, position: 'top-end', timer: 3500, showConfirmButton: false,
+           icon: '{% if m.tags == "error" %}error{% else %}success{% endif %}', title: '{{ m|escapejs }}'});
+{% endfor %}
+</script>
+</body>
+</html>

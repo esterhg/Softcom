@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views, views_import, views_autorizar, views_webhook, views_pagos, views_dashboard_api, views_altas, views_proveedores
+from . import views, views_import, views_autorizar, views_webhook, views_pagos, views_dashboard_api, views_altas, views_proveedores, views_presupuesto_personal
 
 app_name = 'presupuestos'
 
@@ -85,6 +85,9 @@ urlpatterns = [
     path('api/pagos/import/process/', views_pagos.import_items_pago_process, name='import_items_pago_process'),
     path('api/pagos/import/progress/', views_pagos.import_items_pago_progress, name='import_items_pago_progress'),
     
+    # Presupuesto por Persona (límite mensual vs. solicitado en pagos)
+    path('pagos/presupuesto-personal/', views_presupuesto_personal.dashboard_presupuesto_personal, name='dashboard_presupuesto_personal'),
+
     # Dashboard por Proveedor
     path('proveedores/dashboard/', views_pagos.dashboard_proveedores, name='dashboard_proveedores'),
     path('proveedores/crear/', views_proveedores.proveedor_crear, name='proveedor_crear'),

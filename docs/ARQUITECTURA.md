@@ -210,3 +210,17 @@ Fase 1 (base, sin pantallas todavía). Pendiente de validación.
 | Pruebas sin BD | `presupuestos/test_solicitudes_alta.py` |
 
 Pendiente: botones de solicitud en el formulario, bandeja de aprobación y lista de proveedores.
+
+### Paso 3 — `presupuestos`: Dashboard de presupuesto por persona
+
+Ruta: `presupuestos:dashboard_presupuesto_personal` (`/presupuestos/pagos/presupuesto-personal/?solicitud=<id>`).
+
+| Pieza | Ubicación |
+|---|---|
+| Campos `SolicitudPago.limite_presupuesto` (HNL) y `SolicitudPago.tasa_cambio_usd` (migración `0087_limite_y_tasa_tabla_pagos`, **no aplicada**) | `presupuestos/models.py` |
+| Consultas de lectura (ítems de la tabla de pagos elegida) | `presupuestos/selectors/presupuesto_personal.py` |
+| Agrupación por solicitante, conversión USD→HNL, comparación con el límite de la tabla, guardado de límite y tasa | `presupuestos/services/presupuesto_personal.py` |
+| Vista HTTP (GET con `?solicitud=<id>`; POST de límite/tasa con Post/Redirect/Get) | `presupuestos/views_presupuesto_personal.py` |
+| Plantilla | `presupuestos/templates/presupuestos/solicitudes_pago/presupuesto_personal.html` |
+
+Regla: el total de cada persona suma los ítems de la tabla de pagos elegida, agrupados por `requisicion.usuario_solicitante`; se excluyen los ítems RECHAZADO y POSPUESTO. Los montos de requisiciones en dólares se convierten con la tasa de la tabla. El límite es único por tabla y se compara contra el total general.
