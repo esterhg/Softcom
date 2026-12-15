@@ -343,6 +343,28 @@ class RequisicionAdmin(ImportExportModelAdmin):
     resource_classes = [RequisicionResource]
     export_formats = [XLSX, CSV]
     list_per_page = 50
+    actions = ['aprobar_como_ricardo']
+
+    def get_actions(self, request):
+        """La acción de aprobar solo aparece para el titular del permiso."""
+        actions = super().get_actions(request)
+        if not _perm_altas.puede_aprobar_como_ricardo(request.user):
+            actions.pop('aprobar_como_ricardo', None)
+        return actions
+
+    @admin.action(description='Aprobar seleccionadas (como Ricardo Zerrate)')
+    def aprobar_como_ricardo(self, request, queryset):
+        from django.contrib import messages
+        from .services.aprobaciones import aprobar_como_ricardo
+        ok = 0
+        for numero in queryset.values_list('cr8ca_requisicion', flat=True):
+            aprobada, mensaje = aprobar_como_ricardo(numero, request.user)
+            if aprobada:
+                ok += 1
+            else:
+                self.message_user(request, mensaje, messages.WARNING)
+        if ok:
+            self.message_user(request, f'{ok} requisición(es) aprobada(s).', messages.SUCCESS)
 
     def add_view(self, request, form_url='', extra_context=None):
         """'Añadir requisición' usa el wizard (crea borrador y redirige a editar/<uuid>/)."""

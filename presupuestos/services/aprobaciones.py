@@ -27,7 +27,39 @@ ACCION_A_ESTADO = {
 ESTADOS_PERMITIDOS = ("BORRADOR", "PENDIENTE", "EN_REVISION")
 
 
-def aplicar_resultado_aprobacion(numero_requisicion, accion, origen=""):
+def aprobar_como_ricardo(numero_requisicion, usuario):
+    """
+    Aprueba una requisición en nombre de Ricardo Zerrate.
+
+    Solo el titular del permiso `presupuestos.aprobar_como_ricardo` puede hacerlo.
+    Solo aplica a requisiciones en PENDIENTE. Devuelve (aprobada, mensaje).
+    """
+    from django.core.exceptions import PermissionDenied
+    from presupuestos.permissions import puede_aprobar_como_ricardo
+
+    if not puede_aprobar_como_ricardo(usuario):
+        raise PermissionDenied("No tienes permiso para aprobar como Ricardo Zerrate.")
+
+    requisicion = Requisicion.objects.filter(cr8ca_requisicion=numero_requisicion).first()
+    if not requisicion:
+        return False, f"Requisición {numero_requisicion} no encontrada."
+    if requisicion.estado_requisicion != "PENDIENTE":
+        return False, (
+            f"{numero_requisicion} está en {requisicion.get_estado_requisicion_display()}; "
+            "solo se aprueban las que están en espera de autorización."
+        )
+
+    nombre = usuario.get_full_name() or usuario.username
+    consumido, mensaje = aplicar_resultado_aprobacion(
+        numero_requisicion,
+        "APROBAR",
+        usuario=usuario,
+        descripcion=f"Aprobado como Ricardo Zerrate por {nombre} ({usuario.username}).",
+    )
+    return consumido, mensaje
+
+
+def aplicar_resultado_aprobacion(numero_requisicion, accion, origen="", usuario=None, descripcion=None):
     """
     Aplica APROBAR / RECHAZAR a la requisición indicada.
 
@@ -66,11 +98,12 @@ def aplicar_resultado_aprobacion(numero_requisicion, accion, origen=""):
         )
 
     estado_anterior = requisicion.estado_requisicion
-    descripcion = f"Power Automate: {accion}"
-    if origen:
-        descripcion += f" (remitente {origen})"
+    if descripcion is None:
+        descripcion = f"Power Automate: {accion}"
+        if origen:
+            descripcion += f" (remitente {origen})"
 
-    _registrar_historial(requisicion, nuevo_estado, descripcion=descripcion)
+    _registrar_historial(requisicion, nuevo_estado, usuario=usuario, descripcion=descripcion)
     requisicion.estado_requisicion = nuevo_estado
     if nuevo_estado == "AUTORIZADO":
         requisicion.fecha_aprobacion = timezone.now()
