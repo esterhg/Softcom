@@ -790,7 +790,7 @@
                     <button class="sap-btn" id="btnCancelActividades" style="font-size: 0.75rem; display: none;" onclick="cancelActividadesEdit()">
                         <i class="fas fa-times"></i> Cancelar
                     </button>
-                    <button class="sap-btn" style="font-size: 0.75rem; background: var(--fiori-success); color: white; border: none;" onclick="addNewActivityRow()">+ Nueva Actividad</button>
+                    <button class="sap-btn" style="font-size: 0.75rem; background: var(--fiori-success); color: white; border: none;" onclick="KanbanBoard.openCreateModal('PENDIENTE')"><i class="fas fa-plus"></i> Nueva Actividad</button>
                 </div>
             </div>
             <table class="sap-table" id="actividadesTable">
@@ -1817,7 +1817,7 @@
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title"><i class="fas fa-plus-circle"></i> Nueva Tarea</h5>
+            <h5 class="modal-title"><i class="fas fa-plus-circle"></i> Nueva Actividad</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
           </div>
           <div class="modal-body">
@@ -1858,6 +1858,13 @@
                   <option value="">Sin asignar</option>
                 </select>
               </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="kanban-create-predecesora" class="kt-label">Predecesora</label>
+              <select class="form-select" id="kanban-create-predecesora">
+                <option value="">(Ninguna)</option>
+              </select>
             </div>
 
             <div class="kt-section">Fechas</div>
@@ -3782,6 +3789,7 @@
                     if (data.status === 'success') {
                         this.state.actividades = data.actividades;
                         this.state.responsables = data.responsables;
+                        this.state.usuarios = data.usuarios || data.responsables;
                         this.state.loaded = true;
                         this.render();
                     } else {
@@ -3839,7 +3847,7 @@
                 const createResp = document.getElementById('kanban-create-responsable');
                 const editResp = document.getElementById('kanban-edit-responsable');
                 const respOptions = '<option value="">Sin asignar</option>' +
-                    this.state.responsables.map(r => `<option value="${r.id}">${r.nombre}</option>`).join('');
+                    (this.state.usuarios || this.state.responsables).map(r => `<option value="${r.id}">${this.escapeHtml(r.nombre)}</option>`).join('');
                 if (createResp) createResp.innerHTML = respOptions;
                 if (editResp) editResp.innerHTML = respOptions;
 
@@ -3992,7 +4000,16 @@
                 });
             },
 
-            openCreateModal(estado) {
+            async openCreateModal(estado) {
+                // The modal can be opened from the Cronograma tab before the board was loaded
+                if (!this.state.loaded) {
+                    await this.loadActividades();
+                }
+                const predSel = document.getElementById('kanban-create-predecesora');
+                predSel.innerHTML = '<option value="">(Ninguna)</option>' +
+                    Object.values(this.state.actividades).flat()
+                        .sort((a, b) => a.id - b.id)
+                        .map(a => `<option value="${a.id}">${this.escapeHtml(a.nombre)}</option>`).join('');
                 document.getElementById('kanban-create-estado').value = estado;
                 document.getElementById('kanban-create-nombre').value = '';
                 document.getElementById('kanban-create-descripcion').value = '';
@@ -4040,6 +4057,7 @@
                     fecha_inicio: fechaInicio || null,
                     fecha_fin: fechaFin || null,
                     asignado_id: responsable ? parseInt(responsable) : null,
+                    predecesora_id: document.getElementById('kanban-create-predecesora').value || null,
                 };
 
                 try {
@@ -4058,8 +4076,9 @@
                         bootstrap.Modal.getInstance(document.getElementById('modalCrearTareaKanban')).hide();
                         // Mark dirty so other tabs refresh when activated
                         this.state.dirty = true;
-                        // Reload data to reflect changes
+                        // Reload data to reflect changes (board + Cronograma table)
                         await this.loadActividades();
+                        await this.refreshActividadesTable();
 
                         Swal.fire({
                             toast: true, position: 'top-end', icon: 'success',

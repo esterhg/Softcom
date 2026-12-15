@@ -503,7 +503,12 @@ def kanban_actividades_api(request, pk):
         'responsables': [
             {'id': u.id, 'nombre': u.get_full_name() or u.username}
             for u in responsables
-        ]
+        ],
+        # Todos los usuarios activos, para asignar al crear/editar tareas
+        'usuarios': [
+            {'id': u.id, 'nombre': u.get_full_name() or u.username}
+            for u in User.objects.filter(is_active=True).order_by('first_name', 'username')
+        ],
     })
 
 
