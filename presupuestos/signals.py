@@ -265,7 +265,7 @@ def _notificar_procura_requisicion_autorizada(requisicion, req_codigo):
         logger.error(f"Error enviando correo a Procura para {req_codigo}: {e}")
 
 
-
+def _actualizar_precios_materiales(requisicion):
     """
     Actualiza el precio_estimado de cada Material vinculado a los artículos
     de la requisición aprobada (EN_ORDEN_COMPRA).
