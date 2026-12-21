@@ -11,6 +11,9 @@
         <a href="{% url 'mantenimiento:rutina_pdf' ot.id %}" target="_blank" class="otnp-btn-ghost" style="border-radius:0; padding:6px 14px; font-size:0.75rem; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
             <ion-icon name="print-outline"></ion-icon> PDF
         </a>
+        <button type="button" onclick="fioriEnviarMao(this)" data-url="{% url 'mantenimiento:mobile_ot_webhook' ot.id %}" class="otnp-btn-ghost" style="border-radius:0; padding:6px 14px; font-size:0.75rem; display:inline-flex; align-items:center; gap:4px;" title="Notificar a la MAO y Supervisión con el PDF de esta OT">
+            <ion-icon name="paper-plane-outline"></ion-icon> Enviar a MAO
+        </button>
         <button class="otnp-close-btn" onclick="closeFioriEditModal()" style="border-radius: 0;">
             <ion-icon name="close-outline"></ion-icon>
         </button>
@@ -763,6 +766,45 @@ window.abrirCierreOT = function(otId) {
             Swal.fire('Error de conexión', err.message, 'error');
         });
     });
+};
+
+// Enviar a MAO / Supervisión (mismo endpoint que el botón de la app móvil)
+window.fioriEnviarMao = async function(btn) {
+    const url = btn.dataset.url;
+    const texto = 'Se notificará a la MAO y Supervisión con el PDF de esta OT.';
+    if (!window.Swal) {
+        if (!confirm('¿Enviar reporte a MAO/Supervisión?\n' + texto)) return;
+    } else {
+        const r = await Swal.fire({
+            title: '¿Enviar reporte a MAO/Supervisión?',
+            text: texto,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#0070f2',
+            cancelButtonColor: '#6a6d70',
+            confirmButtonText: 'Sí, enviar',
+            cancelButtonText: 'Cancelar'
+        });
+        if (!r.isConfirmed) return;
+        Swal.fire({ title: 'Enviando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    }
+    btn.disabled = true;
+    try {
+        const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/json' }
+        });
+        const data = await resp.json().catch(() => ({}));
+        const ok = data.status === 'success';
+        const msg = data.message || (ok ? 'Reporte enviado.' : 'No se pudo enviar el reporte.');
+        if (window.Swal) Swal.fire(ok ? '¡Enviado!' : 'Error', msg, ok ? 'success' : 'error');
+        else alert(msg);
+    } catch (e) {
+        const msg = 'No se pudo contactar con el servidor de automatización.';
+        if (window.Swal) Swal.fire('Error', msg, 'error'); else alert(msg);
+    } finally {
+        btn.disabled = false;
+    }
 };
 </script>
 </div>
