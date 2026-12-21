@@ -5,6 +5,9 @@
 {% block back %}{% url 'hidro:app_lista' %}{% endblock %}
 
 {% block content %}
+{% load static %}
+{% include 'hidro/includes/foto_slot_estilos.html' %}
+<script src="{% static 'hidro/js/fotos_slots.js' %}" defer></script>
 <div class="card">
   <div class="card-h">2. Especificaciones técnicas del accesorio
     <span class="badge {{ r.estado_badge }}" style="float:right;">{{ r.get_estado_display }}</span>
@@ -39,18 +42,19 @@
       <div class="fotos">
         {% for numero, f in fotos_actuales.items %}<img src="{{ f.imagen.url }}" alt="Foto {{ numero }}">{% empty %}<span style="font-size:13px;">Sin fotos.</span>{% endfor %}
       </div>
+      <p style="font-size:12px;color:var(--sap-text-muted);margin:10px 0 0;">El reporte está completado; las fotos ya no se pueden cambiar.</p>
     {% else %}
     <form method="post" action="{% url 'hidro:app_fotos' r.pk %}" enctype="multipart/form-data">
       {% csrf_token %}
-      {% for numero, campo in fotos.campos_foto %}
-        <label class="lbl" for="{{ campo.id_for_label }}"{% if forloop.first %} style="margin-top:0;"{% endif %}>{{ campo.label }}</label>
-        {% for n, f in fotos_actuales.items %}{% if n == numero %}
-          <img src="{{ f.imagen.url }}" alt="Foto {{ numero }}" style="width:100%;max-height:160px;object-fit:cover;border-radius:4px;border:1px solid var(--sap-border-color);margin-bottom:6px;">
-        {% endif %}{% endfor %}
-        {{ campo }}
-      {% endfor %}
+      <div class="slots">
+        {% for s in slots %}{% include 'hidro/includes/foto_slot.html' with reporte=r %}{% endfor %}
+      </div>
       <div class="btns"><button type="submit" class="btn btn-success"><ion-icon name="cloud-upload-outline"></ion-icon> Guardar fotos</button></div>
     </form>
+    {# Formularios de eliminar: van fuera del de subida (no se pueden anidar formularios). #}
+    {% for s in slots %}{% if s.foto %}
+    <form id="form-eliminar-{{ s.numero }}" method="post" action="{% url 'hidro:app_foto_eliminar' r.pk s.numero %}" hidden>{% csrf_token %}</form>
+    {% endif %}{% endfor %}
     {% endif %}
   </div>
 </div>

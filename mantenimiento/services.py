@@ -575,3 +575,28 @@ class WorkOrderService:
         base = base[:120] or f"OT-{ot.id}"
 
         return f"{base}.pdf"
+
+
+def eliminar_orden_no_programada(ot):
+    """
+    Elimina una OTNP (orden No Programada).
+
+    Se borran con ella su cierre, archivos, resultados del checklist y registros de paro (CASCADE).
+    Pases de material, movimientos de inventario, permisos, AST, mediciones y reportes Hidro
+    se conservan y quedan sin vínculo (SET_NULL). Al final se recalcula el estado de los activos
+    que estaban en la orden, por si ésta los tenía fuera de servicio.
+
+    Devuelve el código de la orden eliminada. Lanza ValueError si la orden no es No Programada.
+    """
+    from django.db import transaction
+
+    if ot.tipo != 'NO_PROGRAMADA':
+        raise ValueError('Solo se pueden eliminar órdenes No Programadas (OTNP).')
+
+    codigo = ot.codigo_de_orden or f'OT #{ot.pk}'
+    activos = list(ot.activos.all())
+    with transaction.atomic():
+        ot.delete()
+        for activo in activos:
+            activo.actualizar_estado(save=True)
+    return codigo

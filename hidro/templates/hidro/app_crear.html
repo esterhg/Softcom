@@ -5,6 +5,9 @@
 {% block back %}{% url 'core:mobile_dashboard' %}{% endblock %}
 
 {% block content %}
+{% load static %}
+{% include 'hidro/includes/foto_slot_estilos.html' %}
+<script src="{% static 'hidro/js/fotos_slots.js' %}" defer></script>
 <style>
   .chk { display:flex; gap:10px; align-items:center; font-size:14px; border:1px solid var(--sap-border-color); border-radius:4px; padding:10px; cursor:pointer; }
   .chk input { width:18px; height:18px; flex-shrink:0; }
@@ -70,11 +73,9 @@
   <div class="card">
     <div class="card-h">Anexos fotográficos (opcional)</div>
     <div class="card-b">
-      {% for numero, campo in fotos.campos_foto %}
-      <label class="lbl" for="{{ campo.id_for_label }}"{% if forloop.first %} style="margin-top:0;"{% endif %}>{{ campo.label }}</label>
-      {{ campo }}
-      {% for e in campo.errors %}<div class="msg msg-error">{{ e }}</div>{% endfor %}
-      {% endfor %}
+      <div class="slots">
+        {% for s in slots %}{% include 'hidro/includes/foto_slot.html' %}{% endfor %}
+      </div>
     </div>
   </div>
 

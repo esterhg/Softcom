@@ -2115,6 +2115,7 @@ class OrdenTrabajoAdmin(admin.ModelAdmin):
             path('fiori-completa-page/<int:pk>/', self.admin_site.admin_view(self.visualizar_ot_fiori_completa_page_view), name='mantenimiento_ordentrabajo_fiori_completa_page'),
             path('fiori-completa-page/new/', self.admin_site.admin_view(self.crear_ot_fiori_completa_view), name='mantenimiento_ordentrabajo_fiori_completa_new'),
             path('fiori-save/<int:pk>/', csrf_exempt(self.admin_site.admin_view(self.guardar_ot_fiori_view)), name='mantenimiento_ordentrabajo_fiori_save'),
+            path('fiori-delete/<int:pk>/', self.admin_site.admin_view(self.eliminar_otnp_fiori_view), name='mantenimiento_ordentrabajo_fiori_delete'),
             path('fiori-solicitar-materiales/<int:pk>/', self.admin_site.admin_view(self.fiori_solicitar_materiales_partial_view), name='mantenimiento_ordentrabajo_fiori_solicitar_materiales'),
             path('fiori-cierre/<int:pk>/', self.admin_site.admin_view(self.visualizar_ot_fiori_cierre_view), name='mantenimiento_ordentrabajo_fiori_cierre'),
             path('import-background/', self.admin_site.admin_view(import_ordenes.import_ordenes_background), name='mantenimiento_ordentrabajo_import_background'),
@@ -2373,6 +2374,25 @@ class OrdenTrabajoAdmin(admin.ModelAdmin):
             return JsonResponse({'status': 'success', 'message': 'Orden actualizada correctamente'})
         except Exception as e:
             return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+
+    def eliminar_otnp_fiori_view(self, request, pk):
+        """Elimina una OTNP desde las vistas Fiori (POST con CSRF, requiere permiso de borrar OT)."""
+        from .services import eliminar_orden_no_programada
+
+        if request.method != 'POST':
+            return JsonResponse({'status': 'error', 'message': 'Método no permitido'}, status=405)
+        ot = get_object_or_404(OrdenTrabajo, pk=pk)
+        if not self.has_delete_permission(request, ot):
+            return JsonResponse({'status': 'error', 'message': 'No tienes permiso para eliminar órdenes.'}, status=403)
+        try:
+            codigo = eliminar_orden_no_programada(ot)
+        except ValueError as e:
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return JsonResponse({
+            'status': 'success',
+            'message': f'Orden {codigo} eliminada.',
+            'redirect': reverse('admin:mantenimiento_ordentrabajo_changelist'),
+        })
 
     def download_template_view(self, request):
         """Genera un archivo Excel vacío con las cabeceras del recurso"""

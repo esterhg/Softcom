@@ -355,6 +355,7 @@
 </form>
 
 <div class="otnp-dialog-footer" style="border-radius: 0;">
+    {% include "admin/mantenimiento/ordentrabajo/includes/eliminar_otnp.html" with clase_boton="otnp-btn-ghost" %}
     <button type="button" class="otnp-btn-ghost" onclick="closeFioriEditModal()" style="border-radius: 0;">Cancelar</button>
     <button type="submit" form="otnp-edit-form" class="otnp-btn-primary" id="otnp-edit-submit-btn" style="border-radius: 0;">
         <ion-icon name="save-outline"></ion-icon> Guardar Cambios

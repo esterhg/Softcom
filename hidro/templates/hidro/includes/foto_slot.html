@@ -1,0 +1,26 @@
+{% comment %}
+Una posición del anexo fotográfico.
+Parámetros: s = {numero, campo (BoundField), foto (FotoReporteHidro o None)}, reporte (opcional, para eliminar).
+La foto guardada se elimina con un formulario aparte (id="form-eliminar-N"), fuera del formulario de subida.
+{% endcomment %}
+<div class="slot" data-slot>
+  <div class="slot-tit">{{ s.campo.label }}</div>
+  <div class="slot-prev">
+    <img data-prev alt="Vista previa {{ s.numero }}"{% if s.foto %} src="{{ s.foto.imagen.url }}" data-original="{{ s.foto.imagen.url }}"{% else %} hidden{% endif %}>
+    <span data-vacio{% if s.foto %} hidden{% endif %}><ion-icon name="image-outline"></ion-icon>Sin foto</span>
+    <span class="slot-nueva" data-nueva hidden>Nueva · se guarda al {% if reporte %}pulsar «Guardar fotos»{% else %}enviar{% endif %}</span>
+  </div>
+  <input type="file" name="{{ s.campo.html_name }}" id="{{ s.campo.id_for_label }}" accept="image/*" class="slot-input" data-input>
+  <div class="slot-btns">
+    <label for="{{ s.campo.id_for_label }}" class="sbtn sbtn-pri" data-elegir>
+      <ion-icon name="camera-outline"></ion-icon><span data-elegir-txt>{% if s.foto %}Cambiar{% else %}Agregar foto{% endif %}</span>
+    </label>
+    <button type="button" class="sbtn" data-quitar hidden><ion-icon name="close-outline"></ion-icon>Quitar</button>
+    {% if s.foto and reporte %}
+    <button type="submit" form="form-eliminar-{{ s.numero }}" class="sbtn sbtn-err" data-eliminar>
+      <ion-icon name="trash-outline"></ion-icon>Eliminar
+    </button>
+    {% endif %}
+  </div>
+  {% for e in s.campo.errors %}<div class="msg msg-error" style="margin:6px 0 0;">{{ e }}</div>{% endfor %}
+</div>
