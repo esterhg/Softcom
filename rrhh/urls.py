@@ -11,6 +11,7 @@ urlpatterns = [
     path('reportes/nuevo/', views.crear_reporte_view, name='crear_reporte'),
     path('categorias/nueva/', views.crear_categoria_view, name='crear_categoria'),
     path('reportes/<int:pk>/', views.detalle_reporte_view, name='detalle_reporte'),
+    path('reportes/<int:pk>/eliminar/', views.eliminar_reporte_view, name='eliminar_reporte'),
     path('reportes/<int:pk>/excel/', views.export_reporte_excel, name='export_reporte_excel'),
 
     # Horas extra

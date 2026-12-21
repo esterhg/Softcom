@@ -40,7 +40,17 @@
                 <td>{% if r.solicitado_por %}{% firstof r.solicitado_por.get_full_name r.solicitado_por.username %}{% else %}<span class="rh-muted">—</span>{% endif %}</td>
                 <td class="nowrap">{{ r.creado_en|date:"d/m/Y H:i" }}</td>
                 <td class="num">{{ r.total_horas|default_if_none:0|floatformat:2 }} <span class="rh-muted" style="font-weight:400;">({{ r.num_registros }})</span></td>
-                <td class="text-right"><a class="btn-sap" href="{% url 'rrhh:detalle_reporte' r.pk %}"><i class="fas fa-folder-open"></i> Abrir</a></td>
+                <td class="text-right nowrap">
+                    <a class="btn-sap" href="{% url 'rrhh:detalle_reporte' r.pk %}"><i class="fas fa-folder-open"></i> Abrir</a>
+                    <form method="post" action="{% url 'rrhh:eliminar_reporte' r.pk %}" class="js-eliminar-reporte" style="display:inline;"
+                          data-descripcion="{{ r.codigo }} ({{ r.num_registros }} hora(s) extra)">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-sap btn-sap-icon danger" title="Eliminar reporte"
+                                aria-label="Eliminar reporte {{ r.codigo }}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </td>
             </tr>
         {% empty %}
             <tr><td colspan="7" class="rh-empty"><i class="fas fa-folder-open"></i>Aún no hay reportes. Crea uno con "Crear Reporte Horas".</td></tr>

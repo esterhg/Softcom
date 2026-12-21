@@ -92,6 +92,17 @@ def actualizar_hora_extra(hora, *, reporte, colaborador, categoria, entrada, sal
     return hora
 
 
+def eliminar_reporte(reporte):
+    """Elimina un reporte junto con todas sus horas extra (CASCADE).
+
+    Devuelve la cantidad de horas extra eliminadas.
+    """
+    with transaction.atomic():
+        n = reporte.horas_extra.count()
+        reporte.delete()
+    return n
+
+
 def eliminar_hora_extra(hora):
     """Elimina una hora extra."""
     hora.delete()

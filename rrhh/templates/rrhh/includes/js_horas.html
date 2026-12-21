@@ -106,6 +106,29 @@
         });
     });
 
+    // ---- Eliminar reporte con confirmación (SweetAlert2) ----
+    $(document).on('submit', 'form.js-eliminar-reporte', function (e) {
+        var f = this;
+        if (f.dataset.confirmado === '1') return;
+        e.preventDefault();
+        var texto = 'Se eliminará el reporte ' + (f.dataset.descripcion || '') + ' y todas sus horas extra. Esta acción no se puede deshacer.';
+        if (!window.Swal) { if (confirm(texto)) { f.dataset.confirmado = '1'; f.submit(); } return; }
+        Swal.fire({
+            title: '¿Eliminar reporte?',
+            text: texto,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar',
+            confirmButtonColor: '#bb0000',
+            cancelButtonColor: '#6a6d70',
+            reverseButtons: true,
+            focusCancel: true
+        }).then(function (r) {
+            if (r.isConfirmed) { f.dataset.confirmado = '1'; f.submit(); }
+        });
+    });
+
     // ---- Desplegable "Exportar Excel" (propio: el admin no carga Popper.js) ----
     function cerrarMenus(excepto) {
         document.querySelectorAll('.rh-dropdown.open').forEach(function (d) {

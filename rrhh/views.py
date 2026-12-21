@@ -163,6 +163,19 @@ def crear_reporte_view(request):
 
 @instalaciones_required
 @require_POST
+def eliminar_reporte_view(request, pk):
+    """Elimina un reporte y todas sus horas extra."""
+    reporte = sel.reporte_con_totales(pk)
+    if reporte is None:
+        raise Http404
+    codigo = reporte.codigo
+    n = svc.eliminar_reporte(reporte)
+    messages.success(request, f'Reporte {codigo} eliminado ({n} hora(s) extra incluidas).')
+    return redirect('rrhh:reportes')
+
+
+@instalaciones_required
+@require_POST
 def crear_categoria_view(request):
     """Crea una categoría y vuelve a la pantalla de origen (?next= validado)."""
     destino = url_retorno(request, default=reverse('rrhh:reportes'))
