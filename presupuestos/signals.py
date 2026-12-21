@@ -265,7 +265,7 @@ def _notificar_procura_requisicion_autorizada(requisicion, req_codigo):
         logger.error(f"Error enviando correo a Procura para {req_codigo}: {e}")
 
 
-
+def _actualizar_precios_materiales(requisicion):
     """
     Actualiza el precio_estimado de cada Material vinculado a los artículos
     de la requisición aprobada (EN_ORDEN_COMPRA).
@@ -303,3 +303,50 @@ def _notificar_procura_requisicion_autorizada(requisicion, req_codigo):
             )
     except Exception as e:
         logger.warning(f"Error actualizando precios desde requisición: {e}")
+
+
+# ── Permiso "aprobar como Ricardo": un solo titular ────────────────────────────
+from django.contrib.auth.models import Group, Permission, User  # noqa: E402
+from django.core.exceptions import ValidationError  # noqa: E402
+from django.db.models.signals import m2m_changed  # noqa: E402
+
+
+def _permiso_aprobar_como_ricardo():
+    return Permission.objects.filter(
+        content_type__app_label='presupuestos', codename='aprobar_como_ricardo'
+    ).first()
+
+
+@receiver(m2m_changed, sender=User.user_permissions.through)
+def limitar_titular_aprobar_como_ricardo(sender, instance, action, reverse, pk_set, **kwargs):
+    """Impide que más de un usuario tenga el permiso aprobar_como_ricardo."""
+    if action != 'pre_add' or not pk_set:
+        return
+    perm = _permiso_aprobar_como_ricardo()
+    if not perm:
+        return
+    if not reverse:  # user.user_permissions.add(perm)
+        if perm.pk not in pk_set:
+            return
+        nuevos = {instance.pk}
+    else:  # perm.user_set.add(user, ...)
+        if instance.pk != perm.pk:
+            return
+        nuevos = set(pk_set)
+    otros = User.objects.filter(user_permissions=perm).exclude(pk__in=nuevos)
+    if len(nuevos) > 1 or otros.exists():
+        titular = otros.first()
+        raise ValidationError(
+            'El permiso "aprobar como Ricardo" solo puede tener un usuario'
+            + (f' (hoy: {titular.username}). Quítaselo primero.' if titular else '.')
+        )
+
+
+@receiver(m2m_changed, sender=Group.permissions.through)
+def bloquear_permiso_aprobar_como_ricardo_en_grupos(sender, instance, action, reverse, pk_set, **kwargs):
+    """El permiso se asigna a un usuario, nunca a un grupo."""
+    if action != 'pre_add' or not pk_set:
+        return
+    perm = _permiso_aprobar_como_ricardo()
+    if perm and ((not reverse and perm.pk in pk_set) or (reverse and instance.pk == perm.pk)):
+        raise ValidationError('El permiso "aprobar como Ricardo" no se puede asignar a grupos.')

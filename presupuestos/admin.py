@@ -343,6 +343,59 @@ class RequisicionAdmin(ImportExportModelAdmin):
     resource_classes = [RequisicionResource]
     export_formats = [XLSX, CSV]
     list_per_page = 50
+    actions = ['aprobar_como_ricardo']
+
+    def get_actions(self, request):
+        """La acción de aprobar solo aparece para el titular del permiso."""
+        actions = super().get_actions(request)
+        if not _perm_altas.puede_aprobar_como_ricardo(request.user):
+            actions.pop('aprobar_como_ricardo', None)
+        return actions
+
+    @admin.action(description='Aprobar seleccionadas (como Ricardo Zerrate)')
+    def aprobar_como_ricardo(self, request, queryset):
+        from django.contrib import messages
+        from .services.aprobaciones import aprobar_como_ricardo
+        import logging
+        from django.core.exceptions import PermissionDenied
+        from django.db import transaction
+        ok = 0
+        aprobadas = []
+        for numero in queryset.values_list('cr8ca_requisicion', flat=True):
+            try:
+                with transaction.atomic():
+                    aprobada, mensaje = aprobar_como_ricardo(numero, request.user)
+            except PermissionDenied:
+                raise
+            except Exception as exc:  # una requisición con error no detiene las demás
+                logging.getLogger(__name__).exception('Error aprobando %s', numero)
+                self.message_user(request, f'{numero}: error al aprobar ({exc}).', messages.ERROR)
+                continue
+            if aprobada:
+                ok += 1
+                aprobadas.append(numero)
+            else:
+                self.message_user(request, mensaje, messages.WARNING)
+        if ok:
+            detalle = ', '.join(aprobadas)
+            self.message_user(
+                request,
+                f'✅ {ok} requisición(es) aprobada(s) y actualizada(s) a "Autorizado": {detalle}.',
+                messages.SUCCESS,
+            )
+            try:
+                from notificaciones.utils import crear_notificacion
+                crear_notificacion(
+                    user=request.user,
+                    titulo='Requisiciones aprobadas',
+                    mensaje=f'Aprobaste {ok} requisición(es) como Ricardo Zerrate: {detalle}.',
+                    tipo='SUCCESS',
+                    modulo='PRESUPUESTOS',
+                    enlace='/admin/presupuestos/requisicion/',
+                    icono='checkmark-circle-outline',
+                )
+            except Exception:
+                logging.getLogger(__name__).exception('No se pudo crear la notificación de aprobación')
 
     def add_view(self, request, form_url='', extra_context=None):
         """'Añadir requisición' usa el wizard (crea borrador y redirige a editar/<uuid>/)."""

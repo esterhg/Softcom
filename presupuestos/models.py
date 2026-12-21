@@ -817,6 +817,12 @@ class Requisicion(models.Model):
         verbose_name = "Requisición"
         verbose_name_plural = "Requisiciones"
         ordering = ['-createdon']
+        permissions = [
+            (
+                'aprobar_como_ricardo',
+                'Puede aprobar requisiciones en lugar de Ricardo Zerrate (un solo titular)',
+            ),
+        ]
 
 
 class ArticuloRequisicion(models.Model):
