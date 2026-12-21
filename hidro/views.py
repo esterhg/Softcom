@@ -18,7 +18,7 @@ from .selectors.reportes import (
 )
 from .services.origen import datos_de_origen
 from .services.pdf import generar_pdf_reporte
-from .services.reportes import guardar_fotos, registrar_reporte_contratista
+from .services.reportes import eliminar_foto, guardar_fotos, registrar_reporte_contratista
 
 logger = logging.getLogger(__name__)
 
@@ -58,7 +58,7 @@ def app_crear(request):
         form = ReporteContratistaForm()
         fotos = FotosReporteForm()
     return render(request, 'hidro/app_crear.html', {
-        'form': form, 'fotos': fotos, 'checks': form.checks_falla,
+        'form': form, 'slots': fotos.slots(), 'checks': form.checks_falla,
     })
 
 
@@ -67,10 +67,11 @@ def app_detalle(request, pk):
     reporte = reportes_de_usuario(request.user).filter(pk=pk).first()
     if reporte is None:
         raise Http404
+    fotos_actuales = {f.numero: f for f in reporte.fotos.all()}
     return render(request, 'hidro/app_detalle.html', {
         'r': reporte,
-        'fotos': FotosReporteForm(),
-        'fotos_actuales': {f.numero: f for f in reporte.fotos.all()},
+        'slots': FotosReporteForm().slots(fotos_actuales),
+        'fotos_actuales': fotos_actuales,
     })
 
 
@@ -96,6 +97,22 @@ def app_fotos(request, pk):
     else:
         errores = ' '.join(e for lista in fotos.errors.values() for e in lista)
         messages.error(request, errores or 'Selecciona al menos una foto.')
+    return redirect('hidro:app_detalle', pk=pk)
+
+
+@contratista_required
+@require_POST
+def app_foto_eliminar(request, pk, numero):
+    """Elimina la foto de una posición de un reporte propio que aún no está completado."""
+    reporte = reportes_de_usuario(request.user).filter(pk=pk).first()
+    if reporte is None:
+        raise Http404
+    if reporte.estado == 'completado':
+        messages.warning(request, 'El reporte ya está completado; no se pueden cambiar las fotos.')
+    elif eliminar_foto(reporte, numero):
+        messages.success(request, f'Foto {numero} eliminada. Puedes agregar otra.')
+    else:
+        messages.info(request, 'Esa posición ya no tenía foto.')
     return redirect('hidro:app_detalle', pk=pk)
 
 @login_required

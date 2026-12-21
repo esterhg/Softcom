@@ -19,9 +19,9 @@ TAMANOS_PULGADAS = [
 CATALOGOS = {
     'cedula': (['SCH 40', 'SCH 80'], False, 'Cédula / Schedule (SCH)'),
     'tamano': ([f'{pulg} ({dn})' for pulg, dn in TAMANOS_PULGADAS], True, 'Tamaño / Diámetro (pulgadas)'),
-    'marca': (['Victaulic', 'Tyler', 'Nibco'], False, 'Marca / Fabricante'),
+    'marca': (['Victaulic', 'Tyler', 'Nibco', 'Charlotte', 'Amanco'], False, 'Marca / Fabricante'),
     'material': (['Acero al Carbón', 'PVC', 'Bronce'], True, 'Material'),
-    'fluido': (['Agua Helada', 'Vapor', 'Condensado'], True, 'Fluido conductor'),
+    'fluido': (['Agua Potable', 'Agua Tratada', 'Agua Negra', 'Agua Pluvial'], True, 'Fluido conductor'),
 }
 
 FOTO_MAX_MB = 10
@@ -48,6 +48,11 @@ class FotosReporteForm(forms.Form):
     @property
     def campos_foto(self):
         return [(n, self[f'foto_{n}']) for n, _ in FotoReporteHidro.NUMERO_CHOICES]
+
+    def slots(self, fotos_actuales=None):
+        """Posiciones del anexo para la plantilla: [{numero, campo, foto}]."""
+        fotos_actuales = fotos_actuales or {}
+        return [{'numero': n, 'campo': c, 'foto': fotos_actuales.get(n)} for n, c in self.campos_foto]
 
     def archivos(self):
         """{numero: archivo} solo de las fotos adjuntadas."""
