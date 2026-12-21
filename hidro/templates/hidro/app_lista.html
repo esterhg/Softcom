@@ -1,0 +1,31 @@
+{% extends "monitoreo/av_app_base.html" %}
+
+{% block title %}Mis reportes{% endblock %}
+{% block header %}Reporte de ICCE · Lista{% endblock %}
+
+{% block content %}
+<a href="{% url 'hidro:app_crear' %}" class="btn btn-primary" style="margin-bottom:12px;">
+  <ion-icon name="add-circle-outline"></ion-icon> Crear reporte
+</a>
+
+<div class="card">
+  {% for r in reportes %}
+  <a href="{% url 'hidro:app_detalle' r.pk %}" class="item">
+    <div class="ic"><ion-icon name="water-outline"></ion-icon></div>
+    <div style="flex:1;min-width:0;">
+      <h4>{{ r.codigo }}
+        <span class="badge {{ r.estado_badge }}">{{ r.get_estado_display }}</span>
+      </h4>
+      <p><strong>{{ r.tipo_accesorio }}</strong> · {{ r.tamano }}</p>
+      <p>{{ r.creado_en|date:"d/m/Y H:i" }} · {{ r.fallas_texto|truncatechars:50 }}</p>
+    </div>
+    <ion-icon name="chevron-forward-outline" style="color:#ccc;"></ion-icon>
+  </a>
+  {% empty %}
+  <div class="empty">
+    <ion-icon name="document-text-outline"></ion-icon>
+    Aún no has creado reportes.
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

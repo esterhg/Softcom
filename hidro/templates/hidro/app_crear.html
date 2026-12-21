@@ -1,0 +1,114 @@
+{% extends "monitoreo/av_app_base.html" %}
+
+{% block title %}Nuevo reporte{% endblock %}
+{% block header %}Reporte de ICCE · Nuevo{% endblock %}
+{% block back %}{% url 'core:mobile_dashboard' %}{% endblock %}
+
+{% block content %}
+<style>
+  .chk { display:flex; gap:10px; align-items:center; font-size:14px; border:1px solid var(--sap-border-color); border-radius:4px; padding:10px; cursor:pointer; }
+  .chk input { width:18px; height:18px; flex-shrink:0; }
+  .lista-acc { max-height:260px; overflow-y:auto; display:grid; gap:6px; margin-top:8px; }
+</style>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+  <div class="msg msg-error" role="alert">{{ form.non_field_errors|join:" " }}</div>
+  {% endif %}
+
+  <div class="card">
+    <div class="card-h">2. Especificaciones técnicas del accesorio</div>
+    <div class="card-b">
+      <label class="lbl" style="margin-top:0;">Tipo de accesorio * (puedes elegir varios)</label>
+      <input type="search" id="buscar-acc" class="fc" placeholder="Buscar accesorio…" autocomplete="off">
+      <div class="lista-acc" id="lista-acc">
+        {% for cb in form.accesorios_inventario %}
+        <label class="chk">{{ cb.tag }} <span>{{ cb.choice_label }}</span></label>
+        {% endfor %}
+        <label class="chk" style="border-color:#0070f2;">
+          {{ form.accesorio_otros }} <span><strong>Otros</strong> (escribir)</span>
+        </label>
+      </div>
+      {% for e in form.accesorios_inventario.errors %}<div class="msg msg-error" style="margin-top:8px;">{{ e }}</div>{% endfor %}
+
+      <div id="bloque-otro" style="display:none;">
+        <label class="lbl" for="{{ form.accesorio_otro.id_for_label }}">Especifica el accesorio *</label>
+        {{ form.accesorio_otro }}
+        {% for e in form.accesorio_otro.errors %}<div class="msg msg-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      {% for campo, sel, otro in form.campos_catalogo %}
+      <label class="lbl" for="{{ sel.id_for_label }}">{{ sel.label }}{% if sel.field.required %} *{% endif %}</label>
+      {{ sel }}
+      {% for e in sel.errors %}<div class="msg msg-error">{{ e }}</div>{% endfor %}
+      <div class="bloque-otro-campo" data-sel="{{ sel.id_for_label }}" style="display:none;margin-top:8px;">
+        {{ otro }}
+        {% for e in otro.errors %}<div class="msg msg-error">{{ e }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">3. Diagnóstico y descripción de la falla</div>
+    <div class="card-b">
+      <label class="lbl" style="margin-top:0;">Tipo de falla *</label>
+      <div style="display:grid;gap:8px;">
+        {% for c in checks %}
+        <label class="chk">{{ c }} <span>{{ c.label }}</span></label>
+        {% endfor %}
+      </div>
+
+      <label class="lbl" for="{{ form.descripcion.id_for_label }}">Descripción de la incidencia y fuga *</label>
+      {{ form.descripcion }}
+      {% for e in form.descripcion.errors %}<div class="msg msg-error">{{ e }}</div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">Anexos fotográficos (opcional)</div>
+    <div class="card-b">
+      {% for numero, campo in fotos.campos_foto %}
+      <label class="lbl" for="{{ campo.id_for_label }}"{% if forloop.first %} style="margin-top:0;"{% endif %}>{{ campo.label }}</label>
+      {{ campo }}
+      {% for e in campo.errors %}<div class="msg msg-error">{{ e }}</div>{% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="btns">
+    <button type="submit" class="btn btn-primary"><ion-icon name="send-outline"></ion-icon> Enviar reporte</button>
+    <a href="{% url 'core:mobile_dashboard' %}" class="btn btn-secondary">Cancelar</a>
+  </div>
+</form>
+
+<script>
+  (function () {
+    // «Otros» de accesorios
+    var chkOtros = document.getElementById('{{ form.accesorio_otros.id_for_label }}');
+    var bloque = document.getElementById('bloque-otro');
+    function actualizarOtros() { bloque.style.display = chkOtros.checked ? 'block' : 'none'; }
+    chkOtros.addEventListener('change', actualizarOtros);
+    actualizarOtros();
+
+    // Buscador de accesorios
+    var buscar = document.getElementById('buscar-acc');
+    buscar.addEventListener('input', function () {
+      var q = buscar.value.toLowerCase();
+      document.querySelectorAll('#lista-acc .chk').forEach(function (l) {
+        l.style.display = (!q || l.textContent.toLowerCase().indexOf(q) !== -1 || l.contains(chkOtros)) ? '' : 'none';
+      });
+    });
+
+    // Listas con «Otro (escribir)»
+    document.querySelectorAll('.bloque-otro-campo').forEach(function (b) {
+      var sel = document.getElementById(b.dataset.sel);
+      function act() { b.style.display = sel.value === '__otro__' ? 'block' : 'none'; }
+      sel.addEventListener('change', act);
+      act();
+    });
+  })();
+</script>
+{% endblock %}

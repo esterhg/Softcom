@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: letter; margin: 1.2cm; }
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 9.5pt; color: #22262e; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { vertical-align: top; }
+  .head td { border: 1px solid #bbbbbb; }
+  .logo { width: 120px; text-align: center; padding: 6px; }
+  .titulo { background-color: #333f54; color: #ffffff; text-align: center; font-size: 12pt; padding: 8px; }
+  .sub { padding: 5px 10px; font-size: 10pt; }
+  h2 { background-color: #333f54; color: #ffffff; text-align: center; font-size: 10.5pt; font-weight: normal; padding: 6px; margin: 12px 0 0 0; }
+  .grid td { border: 1px solid #bbbbbb; padding: 5px 8px; width: 50%; }
+  .etq { color: #5c6370; font-size: 8pt; font-weight: bold; }
+  .val { font-size: 10pt; }
+  .folio { color: #c00000; font-weight: bold; }
+  .fallas { width: 100%; border: 1px solid #bbbbbb; border-bottom: 0; }
+  .fallas td { vertical-align: middle; padding: 4px 0; }
+  .fallas td.fallas-tit { padding: 5px 8px 2px 8px; }
+  .fallas td.caja { width: 16px; border: 1px solid #22262e; text-align: center; font-weight: bold; font-size: 9pt; padding: 2px 0; }
+  .fallas td.caja-etq { width: 46%; padding-left: 8px; font-size: 10pt; }
+  .foto td { border: 1px solid #bbbbbb; padding: 6px; text-align: center; width: 50%; }
+  .vacio { color: #888888; font-size: 9pt; padding: 70px 0; }
+</style>
+</head>
+<body>
+
+<table class="head">
+  <tr>
+    <td class="logo" rowspan="3">{% if logo %}<img src="{{ logo }}" width="110">{% endif %}</td>
+    <td class="titulo">Operadora de Infraestructura de Honduras, S.A. de C.V.</td>
+  </tr>
+  <tr><td class="sub"><b>Reporte de falla / fuga en accesorio de tubería</b></td></tr>
+  <tr><td class="sub">Proyecto: Centro Cívico Gubernamental</td></tr>
+</table>
+
+<h2>1. Datos generales de ubicación y control</h2>
+<table class="grid">
+  <tr>
+    <td><span class="etq">Dependencia / Edificio</span><br><span class="val">{{ r.dependencia|default:"&nbsp;" }}</span></td>
+    <td><span class="etq">N.º ticket / reporte</span><br><span class="val folio">{{ r.ticket|default:"&nbsp;" }}</span></td>
+  </tr>
+  <tr>
+    <td><span class="etq">Área / Sistema</span><br><span class="val">{{ r.area_sistema|default:"&nbsp;" }}</span></td>
+    <td><span class="etq">Servicio</span><br><span class="val">{{ r.servicio|default:"&nbsp;" }}</span></td>
+  </tr>
+  <tr>
+    <td colspan="2"><span class="etq">Fecha de emisión</span><br><span class="val">{{ r.fecha_emision|date:"d/m/Y"|default:"&nbsp;" }}</span></td>
+  </tr>
+</table>
+
+<h2>2. Especificaciones técnicas del accesorio</h2>
+<table class="grid">
+  <tr>
+    <td><span class="etq">Tipo de accesorio</span><br><span class="val">{{ r.tipo_accesorio|default:"&nbsp;" }}</span></td>
+    <td><span class="etq">Cédula / Schedule (SCH)</span><br><span class="val">{{ r.cedula|default:"&nbsp;" }}</span></td>
+  </tr>
+  <tr>
+    <td><span class="etq">Tamaño / Diámetro</span><br><span class="val">{{ r.tamano|default:"&nbsp;" }}</span></td>
+    <td><span class="etq">Marca / Fabricante</span><br><span class="val">{{ r.marca|default:"&nbsp;" }}</span></td>
+  </tr>
+  <tr>
+    <td><span class="etq">Material</span><br><span class="val">{{ r.material|default:"&nbsp;" }}</span></td>
+    <td><span class="etq">Fluido conductor</span><br><span class="val">{{ r.fluido|default:"&nbsp;" }}</span></td>
+  </tr>
+</table>
+
+<h2>3. Diagnóstico y descripción de la falla</h2>
+<table class="fallas">
+  <tr><td colspan="4" class="fallas-tit"><span class="etq">Tipo de falla</span></td></tr>
+  {% for etiqueta, marcada in r.fallas_seleccionadas %}
+    {% if forloop.counter0|divisibleby:2 %}<tr>{% endif %}
+    <td class="caja">{% if marcada %}X{% else %}&nbsp;{% endif %}</td>
+    <td class="caja-etq">{{ etiqueta }}</td>
+    {% if not forloop.counter0|divisibleby:2 or forloop.last %}</tr>{% endif %}
+  {% endfor %}
+</table>
+<table class="grid">
+  <tr>
+    <td colspan="2"><span class="etq">Descripción de la incidencia y fuga</span><br><span class="val">{{ r.descripcion|linebreaksbr }}</span></td>
+  </tr>
+</table>
+
+<h2>4. Control de tiempos y restricción del servicio</h2>
+<table class="grid">
+  <tr>
+    <td><span class="etq">Usuario que reporta</span><br><span class="val">{{ r.usuario_reporta|default:"&nbsp;" }}</span></td>
+    <td><span class="etq">Horas de restricción</span><br><span class="val">{% if r.horas_restriccion is not None %}{{ r.horas_restriccion }} horas{% else %}&nbsp;{% endif %}</span></td>
+  </tr>
+  <tr>
+    <td><span class="etq">Fecha y hora de restricción</span><br><span class="val">{{ r.fecha_restriccion|date:"d/m/Y H:i"|default:"&nbsp;" }}</span></td>
+    <td><span class="etq">Fecha y hora de reprogramación</span><br><span class="val">{{ r.fecha_reprogramacion|date:"d/m/Y H:i"|default:"&nbsp;" }}</span></td>
+  </tr>
+</table>
+
+<pdf:nextpage />
+
+<h2>Anexos fotográficos</h2>
+<table class="foto">
+  {% for a in anexos %}
+    {% if forloop.counter0|divisibleby:2 %}<tr>{% endif %}
+    <td>
+      <span class="etq">{{ a.titulo }}</span><br>
+      {% if a.src %}<img src="{{ a.src }}" width="250">{% else %}<div class="vacio">Sin foto</div>{% endif %}
+    </td>
+    {% if not forloop.counter0|divisibleby:2 or forloop.last %}</tr>{% endif %}
+  {% endfor %}
+</table>
+
+</body>
+</html>

@@ -172,6 +172,7 @@ python manage.py test inventarios.test_reportes core.test_filtros_columna core.t
 | Paso | App / flujo | Estado |
 |---|---|---|
 | 1 | `inventarios` — Movimientos y Pases pendientes de justificar | Migrado (pendiente de validación) |
+| 5 | `hidro` — Reporte Hidro / Reporte de ICCE (contratista en /app/, supervisor en admin) | Nuevo (migraciones 0001-0006 aplicadas en la BD del servidor vía túnel; pendiente de validación) |
 | — | `inventarios` — Centro de reportes, Inventario actual, Catálogo (Excel) | Pendiente (siguen en `reportes.py`) |
 | — | Resto de apps | Pendiente |
 
@@ -237,3 +238,27 @@ Rutas: `presupuestos:dashboard_presupuesto_tv` (`/presupuestos/pagos/presupuesto
 | Acceso: staff con sesión o `?t=<token>` | `presupuestos/permissions.py` (`puede_ver_dashboard_tv`) |
 | Vistas HTTP | `presupuestos/views_presupuesto_personal.py` |
 | Plantillas | `presupuestos/templates/presupuestos/solicitudes_pago/presupuesto_tv.html`, `presupuesto_tv_config.html` |
+
+### Paso 5 — `hidro`: Reporte Hidro (Reporte de ICCE)
+
+Rutas: `hidro:app_lista` (`/hidro/app/`), `hidro:app_crear`, `hidro:app_detalle`, `hidro:pdf` (`/hidro/pdf/<id>/`). Pendiente de validación.
+
+| Pieza | Ubicación |
+|---|---|
+| Modelos `ReporteHidro`, `FotoReporteHidro` | `hidro/models.py` |
+| Permisos (grupos `Contratista`, `Supervisor Hidro`) | `hidro/permissions.py` |
+| Lectura (reportes del usuario, materiales hidrosanitarios) | `hidro/selectors/reportes.py` |
+| Registro del reporte | `hidro/services/reportes.py` |
+| PDF al vuelo (xhtml2pdf, no se guarda) | `hidro/services/pdf.py`, `hidro/templates/hidro/reporte_pdf.html` |
+| Admin del supervisor (secciones 1 y 4, fotos, botón PDF) | `hidro/admin.py` |
+| Autollenado desde ticket / OTNP | `hidro/services/origen.py`, `hidro:admin_datos_origen`, `hidro/static/hidro/js/admin_autollenado.js` |
+| Restricción del rol Contratista | `core/middleware.py` (`ContratistaOnlyMiddleware`), `settings.CONTRATISTA_GROUPS` |
+| Inicio de /app/ para contratistas | `core/views.py` (`mobile_dashboard`) → `hidro/templates/hidro/app_inicio.html` |
+
+Reglas:
+- La contratista llena las secciones 2 y 3 y sube las fotos del anexo (al crear o después desde el detalle, mientras el reporte no esté completado; `hidro:app_fotos`). El supervisor completa 1 y 4 en el admin y puede corregir las fotos.
+- Tipo de accesorio: selección múltiple de `inventarios.Material` cuya categoría (o ancestro) tiene «hidrosanit» en el nombre, más «Otros» con texto libre. Se guarda en `accesorios_inventario` (M2M) y como texto en `tipo_accesorio`.
+- Cédula, tamaño (pulgadas con su DN), marca, material y fluido son listas con las opciones del formato y «Otro (escribir)».
+- En `/app/` del panel completo, el módulo vive en su propia pestaña «Hidro» (superusuarios y quienes tengan permiso sobre Reportes Hidro), separada de Monitoreo.
+- El rol Contratista solo accede a `/app/`, `/hidro/app/` y `/hidro/pdf/`; el resto redirige a `/app/`.
+- El supervisor vincula un ticket (`callcenter.SolicitudTicket`) **o** una OTNP (`OrdenTrabajo` tipo NO_PROGRAMADA), nunca ambos: lo validan `ReporteHidro.clean()`, la restricción `hidro_reporte_ticket_xor_otnp` (migración 0006) y el admin, que bloquea el otro buscador. Al elegirlo, el admin llena las secciones 1 y 4. Al guardar, el servidor completa solo los campos vacíos. El grupo `Supervisor Hidro` tiene permiso de ver tickets y OT para los buscadores (migración 0005).

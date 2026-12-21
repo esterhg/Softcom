@@ -1,0 +1,37 @@
+{% extends "monitoreo/av_app_base.html" %}
+
+{% block title %}Reporte de ICCE{% endblock %}
+{% block header %}Reporte de ICCE{% endblock %}
+
+{% block content %}
+<div style="font-size:12px;font-weight:700;color:var(--sap-text-muted);text-transform:uppercase;letter-spacing:.04em;margin:4px 0 10px;">
+  Bienvenido, {{ user.get_full_name|default:user.username }}
+</div>
+
+<div class="card">
+  <a href="{% url 'hidro:app_crear' %}" class="item">
+    <div class="ic" style="background:#eff6ff;color:#0070f2;"><ion-icon name="add-circle-outline"></ion-icon></div>
+    <div style="flex:1;">
+      <h4>Crear reporte</h4>
+      <p>Falla o fuga en accesorio de tubería</p>
+    </div>
+    <ion-icon name="chevron-forward-outline" style="color:#ccc;"></ion-icon>
+  </a>
+  <a href="{% url 'hidro:app_lista' %}" class="item">
+    <div class="ic" style="background:#f0fdf4;color:#107e3e;"><ion-icon name="list-outline"></ion-icon></div>
+    <div style="flex:1;">
+      <h4>Mis reportes</h4>
+      <p>Lista de reportes enviados</p>
+    </div>
+    <ion-icon name="chevron-forward-outline" style="color:#ccc;"></ion-icon>
+  </a>
+</div>
+
+<form action="{% url 'admin:logout' %}" method="post" class="btns">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{% url 'core:mobile_dashboard' %}">
+  <button type="submit" class="btn btn-secondary"><ion-icon name="log-out-outline"></ion-icon> Cerrar sesión</button>
+</form>
+
+{% include 'hidro/includes/toast_enviado.html' %}
+{% endblock %}
