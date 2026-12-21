@@ -67,6 +67,47 @@ class AppOnlyUsersMiddleware:
         return any(_norm(name) in configured for name in user_groups)
 
 
+def es_contratista(user):
+    """True si el usuario no es superusuario y está en un grupo de settings.CONTRATISTA_GROUPS."""
+    if not user.is_authenticated or user.is_superuser:
+        return False
+    configured = {_norm(n) for n in getattr(settings, 'CONTRATISTA_GROUPS', [])}
+    if not configured:
+        return False
+    return any(_norm(n) in configured for n in user.groups.values_list('name', flat=True))
+
+
+class ContratistaOnlyMiddleware:
+    """
+    Rol Contratista: solo puede usar /app/ y el módulo de Reporte de ICCE (/hidro/app/).
+
+    Cualquier otra ruta lo redirige a /app/. Quedan permitidos los archivos
+    estáticos/medios y las rutas de login, logout y recuperación de contraseña.
+    """
+    APP_URL = '/app/'
+    ALLOWED_PREFIXES = (
+        '/app/',
+        '/hidro/app/',
+        '/hidro/pdf/',
+        '/static/',
+        '/media/',
+        '/media-proxy/',
+        '/admin/login/',
+        '/admin/logout/',
+        '/admin/password_reset/',
+        '/admin/reset/',
+        '/logout/',
+    )
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if not request.path.startswith(self.ALLOWED_PREFIXES) and es_contratista(request.user):
+            return HttpResponseRedirect(self.APP_URL)
+        return self.get_response(request)
+
+
 class ImpersonateMiddleware(MiddlewareMixin):
 
     STOP_PATHS = ('/admin/logout/', '/logout/', '/core/impersonate/stop/', '/admin/login/')

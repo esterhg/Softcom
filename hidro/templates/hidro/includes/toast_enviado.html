@@ -1,0 +1,26 @@
+<script>
+(function () {
+    // Tras enviar un Reporte de ICCE: /app/?reporte_hidro=RH-0001 muestra el aviso y abre la pestaña Hidro.
+    const params = new URLSearchParams(window.location.search);
+    const codigo = params.get('reporte_hidro');
+    if (!codigo) return;
+    function fire() {
+        Swal.fire({ toast: true, position: 'top', icon: 'success', title: 'Reporte enviado',
+            text: codigo + ' enviado al supervisor.', showConfirmButton: false, timer: 4000, timerProgressBar: true });
+    }
+    function show() {
+        const tab = document.querySelector('.tab-item[data-tab="hidro"]');
+        if (tab) { tab.click(); }
+        if (typeof Swal === 'undefined') {
+            const s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/sweetalert2@11';
+            s.onload = fire;
+            document.head.appendChild(s);
+        } else { fire(); }
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.delete('reporte_hidro');
+    window.history.replaceState({}, '', url.pathname + (url.search || '') + url.hash);
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', show); } else { show(); }
+})();
+</script>

@@ -818,6 +818,14 @@ def mobile_dashboard(request):
     """
     Dashboard optimizado para dispositivos móviles.
     """
+    # Rol Contratista: /app/ solo muestra el Reporte de ICCE.
+    from core.middleware import es_contratista
+    if es_contratista(request.user):
+        return render(request, 'hidro/app_inicio.html')
+    # Accesos al Reporte de ICCE en el panel completo (superusuario / supervisor Hidro).
+    hidro_app = request.user.is_superuser
+    hidro_admin = request.user.has_perm('hidro.view_reportehidro')
+
     today = timezone.now().date()
     
     # OTs del día o en ejecución (se excluyen las OTNP / No Programadas)
@@ -963,6 +971,8 @@ def mobile_dashboard(request):
         'total_requisiciones': total_requisiciones,
         'secciones': secciones_permitidas,
         'today': today,
+        'hidro_app': hidro_app,
+        'hidro_admin': hidro_admin,
     }
     return render(request, 'core/mobile_dashboard.html', context)
 

@@ -248,6 +248,7 @@ INSTALLED_APPS = [
     'notificaciones.apps.NotificacionesConfig',
     'monitoreo.apps.MonitoreoConfig',
     'rrhh.apps.RrhhConfig',
+    'hidro.apps.HidroConfig',
 ]
 
 
@@ -262,8 +263,12 @@ MIDDLEWARE = [
     'core.middleware.ImpersonateMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'core.middleware.AppOnlyUsersMiddleware',
+    'core.middleware.ContratistaOnlyMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+# Rol Contratista: solo accede a /app/ y al Reporte de ICCE (ver ContratistaOnlyMiddleware).
+CONTRATISTA_GROUPS = ["Contratista"]
 
 # Usuarios "solo app": los miembros de estos grupos (que no sean superusuarios)
 # son enviados a /app/ y no pueden entrar a /admin/. Se compara sin importar

@@ -1,0 +1,63 @@
+{% extends "monitoreo/av_app_base.html" %}
+
+{% block title %}{{ r.codigo }}{% endblock %}
+{% block header %}{{ r.codigo }}{% endblock %}
+{% block back %}{% url 'hidro:app_lista' %}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-h">2. Especificaciones técnicas del accesorio
+    <span class="badge {{ r.estado_badge }}" style="float:right;">{{ r.get_estado_display }}</span>
+  </div>
+  <div class="card-b">
+    <dl class="kv">
+      <dt>Accesorio</dt><dd>{{ r.tipo_accesorio }}</dd>
+      <dt>Cédula</dt><dd>{{ r.cedula|default:"—" }}</dd>
+      <dt>Tamaño</dt><dd>{{ r.tamano }}</dd>
+      <dt>Marca</dt><dd>{{ r.marca|default:"—" }}</dd>
+      <dt>Material</dt><dd>{{ r.material }}</dd>
+      <dt>Fluido</dt><dd>{{ r.fluido }}</dd>
+    </dl>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-h">3. Diagnóstico y descripción de la falla</div>
+  <div class="card-b">
+    <dl class="kv">
+      <dt>Tipo de falla</dt><dd>{{ r.fallas_texto }}</dd>
+      <dt>Descripción</dt><dd>{{ r.descripcion }}</dd>
+      <dt>Fecha</dt><dd>{{ r.creado_en|date:"d/m/Y H:i" }}</dd>
+    </dl>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-h">Anexos fotográficos</div>
+  <div class="card-b">
+    {% if r.estado == 'completado' %}
+      <div class="fotos">
+        {% for numero, f in fotos_actuales.items %}<img src="{{ f.imagen.url }}" alt="Foto {{ numero }}">{% empty %}<span style="font-size:13px;">Sin fotos.</span>{% endfor %}
+      </div>
+    {% else %}
+    <form method="post" action="{% url 'hidro:app_fotos' r.pk %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% for numero, campo in fotos.campos_foto %}
+        <label class="lbl" for="{{ campo.id_for_label }}"{% if forloop.first %} style="margin-top:0;"{% endif %}>{{ campo.label }}</label>
+        {% for n, f in fotos_actuales.items %}{% if n == numero %}
+          <img src="{{ f.imagen.url }}" alt="Foto {{ numero }}" style="width:100%;max-height:160px;object-fit:cover;border-radius:4px;border:1px solid var(--sap-border-color);margin-bottom:6px;">
+        {% endif %}{% endfor %}
+        {{ campo }}
+      {% endfor %}
+      <div class="btns"><button type="submit" class="btn btn-success"><ion-icon name="cloud-upload-outline"></ion-icon> Guardar fotos</button></div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="btns">
+  <a href="{% url 'hidro:pdf' r.pk %}" target="_blank" rel="noopener" class="btn btn-secondary">
+    <ion-icon name="document-outline"></ion-icon> Ver PDF
+  </a>
+</div>
+{% endblock %}

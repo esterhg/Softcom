@@ -128,6 +128,7 @@ urlpatterns = [
     path('courses/', include('courses.urls', namespace='courses')),
     path('consultas/', include('consultas.urls', namespace='consultas')),
     path('invitaciones/', include('invitaciones.urls', namespace='invitaciones')),
+    path('hidro/', include('hidro.urls', namespace='hidro')),
     path('notificaciones/', include('notificaciones.urls', namespace='notificaciones')),
     path('monitoreo/', include('monitoreo.urls', namespace='monitoreo')),
     path('rrhh/', include('rrhh.urls', namespace='rrhh')),

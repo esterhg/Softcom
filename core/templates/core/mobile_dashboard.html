@@ -434,6 +434,12 @@
             <ion-icon name="tv-outline"></ion-icon>
             <span>Monitor.</span>
         </div>
+        {% if hidro_app or hidro_admin %}
+        <div class="tab-item" data-tab="hidro">
+            <ion-icon name="water-outline"></ion-icon>
+            <span>Hidro</span>
+        </div>
+        {% endif %}
         {% if 'finanzas' in secciones %}
         <div class="tab-item" data-tab="finanzas">
             <ion-icon name="wallet-outline"></ion-icon>
@@ -709,6 +715,50 @@
         <div id="feed-inventario" class="tab-feed fiori-animate" style="display: none;"></div>
         <div id="feed-seguridad" class="tab-feed fiori-animate" style="display: none;"></div>
         <div id="feed-finanzas" class="tab-feed fiori-animate" style="display: none;"></div>
+
+        <!-- FEED HIDRO (Reporte de ICCE) -->
+        {% if hidro_app or hidro_admin %}
+        <div id="feed-hidro" class="tab-feed fiori-animate" style="display: none;">
+            <!-- Reporte de ICCE (Reporte Hidro) -->
+            {% if hidro_app %}
+            <a href="{% url 'hidro:app_crear' %}" class="fiori-card"
+               style="display:flex;align-items:center;gap:16px;padding:20px;text-decoration:none;border-left:4px solid #0070f2;margin-bottom:12px;">
+                <div style="width:44px;height:44px;background:#eff6ff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <ion-icon name="add-circle-outline" style="font-size:24px;color:#0070f2;"></ion-icon>
+                </div>
+                <div>
+                    <div style="font-weight:700;font-size:14px;color:var(--sap-text-color);">Crear reporte</div>
+                    <div style="font-size:12px;color:#6a6d70;margin-top:2px;">Falla o fuga en accesorio de tubería</div>
+                </div>
+                <ion-icon name="chevron-forward-outline" style="color:#ccc;margin-left:auto;"></ion-icon>
+            </a>
+            <a href="{% url 'hidro:app_lista' %}" class="fiori-card"
+               style="display:flex;align-items:center;gap:16px;padding:20px;text-decoration:none;margin-bottom:12px;">
+                <div style="width:44px;height:44px;background:#f0fdf4;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <ion-icon name="list-outline" style="font-size:24px;color:#107e3e;"></ion-icon>
+                </div>
+                <div>
+                    <div style="font-weight:700;font-size:14px;color:var(--sap-text-color);">Mis reportes</div>
+                    <div style="font-size:12px;color:#6a6d70;margin-top:2px;">Lista de reportes creados por ti</div>
+                </div>
+                <ion-icon name="chevron-forward-outline" style="color:#ccc;margin-left:auto;"></ion-icon>
+            </a>
+            {% endif %}
+            {% if hidro_admin %}
+            <a href="{% url 'admin:hidro_reportehidro_changelist' %}" class="fiori-card"
+               style="display:flex;align-items:center;gap:16px;padding:20px;text-decoration:none;">
+                <div style="width:44px;height:44px;background:#fef3c7;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <ion-icon name="clipboard-outline" style="font-size:24px;color:#d97706;"></ion-icon>
+                </div>
+                <div>
+                    <div style="font-weight:700;font-size:14px;color:var(--sap-text-color);">Reportes Hidro</div>
+                    <div style="font-size:12px;color:#6a6d70;margin-top:2px;">Supervisor · completar y generar PDF en el admin</div>
+                </div>
+                <ion-icon name="chevron-forward-outline" style="color:#ccc;margin-left:auto;"></ion-icon>
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
 
         <!-- FEED MONITOREO -->
         <div id="feed-monitoreo" class="tab-feed fiori-animate" style="display: none;">
@@ -1147,6 +1197,8 @@
         if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', show); } else { show(); }
     })();
     </script>
+
+    {% include 'hidro/includes/toast_enviado.html' %}
 
     <!-- Toast de confirmación al finalizar una OT -->
     <script>
