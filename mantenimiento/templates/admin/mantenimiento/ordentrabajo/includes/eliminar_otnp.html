@@ -1,0 +1,64 @@
+{% comment %}
+Botón "Eliminar OTNP" para las vistas Fiori de la OT.
+Solo se muestra si la orden es No Programada y el usuario puede borrar órdenes.
+Parámetros: ot, clase_boton (clase CSS del botón según la vista).
+La acción la maneja window.eliminarOTNP (definida abajo una sola vez por página).
+{% endcomment %}
+{% if ot.tipo == 'NO_PROGRAMADA' and perms.mantenimiento.delete_ordentrabajo %}
+<button type="button" class="{{ clase_boton }}" onclick="eliminarOTNP(this)"
+        data-url="{% url 'admin:mantenimiento_ordentrabajo_fiori_delete' ot.pk %}"
+        data-codigo="{{ ot.codigo_de_orden|default:'esta orden' }}"
+        data-csrf="{{ csrf_token }}"
+        style="border-radius:0;background:#fff;color:#bb0000;border:1px solid #bb0000;display:inline-flex;align-items:center;gap:6px;margin-right:auto;">
+    <ion-icon name="trash-outline"></ion-icon> Eliminar OTNP
+</button>
+<script>
+window.eliminarOTNP = window.eliminarOTNP || function (btn) {
+    var codigo = btn.getAttribute('data-codigo');
+    var opciones = function (extra) {
+        return Object.assign({
+            customClass: { container: 'swal-fc-container' },
+            didOpen: function () { var c = document.querySelector('.swal-fc-container'); if (c) { c.style.zIndex = '100000'; } }
+        }, extra);
+    };
+    Swal.fire(opciones({
+        icon: 'warning',
+        title: '¿Eliminar ' + codigo + '?',
+        html: 'Se borrarán su cierre, archivos, checklist y registros de paro.<br>' +
+              'Los pases de material, movimientos de inventario, permisos y reportes Hidro se conservan, sin vínculo a la orden.<br><br>' +
+              '<b>Esta acción no se puede deshacer.</b>',
+        showCancelButton: true,
+        confirmButtonText: 'Eliminar',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#bb0000',
+        reverseButtons: true,
+        focusCancel: true
+    })).then(function (r) {
+        if (!r.isConfirmed) { return; }
+        btn.disabled = true;
+        fetch(btn.getAttribute('data-url'), {
+            method: 'POST',
+            headers: { 'X-CSRFToken': btn.getAttribute('data-csrf') },
+            credentials: 'same-origin'
+        })
+        .then(function (resp) { return resp.json(); })
+        .then(function (data) {
+            if (data.status !== 'success') { throw new Error(data.message || 'No se pudo eliminar.'); }
+            Swal.fire(opciones({ icon: 'success', title: 'Eliminada', text: data.message, timer: 1800, showConfirmButton: false }))
+                .then(function () {
+                    // En la página independiente la orden ya no existe: ir a la lista. En modal, recargar la pantalla de origen.
+                    if (window.location.pathname.indexOf('fiori-completa-page') !== -1) {
+                        window.location.href = data.redirect;
+                    } else {
+                        window.location.reload();
+                    }
+                });
+        })
+        .catch(function (err) {
+            btn.disabled = false;
+            Swal.fire(opciones({ icon: 'error', title: 'Error', text: err.message }));
+        });
+    });
+};
+</script>
+{% endif %}

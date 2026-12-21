@@ -1,4 +1,4 @@
-{% load l10n i18n %}
+{% load l10n i18n %}{% localize off %}
 <style>
 @import url('https://fonts.googleapis.com/css2?family=72:wght@300;400;600;700;800&display=swap');
 #fiori-completa {
@@ -993,6 +993,7 @@
 
     <!-- Toolbar -->
     <div class="fc-toolbar">
+        {% include "admin/mantenimiento/ordentrabajo/includes/eliminar_otnp.html" with clase_boton="fc-btn" %}
         <button type="button" class="fc-btn fc-btn-ghost" onclick="closeFioriCompleteModal()">
             <ion-icon name="close-outline"></ion-icon> Cancelar
         </button>
@@ -1225,3 +1226,4 @@
     };
 })();
 </script>
+{% endlocalize %}
