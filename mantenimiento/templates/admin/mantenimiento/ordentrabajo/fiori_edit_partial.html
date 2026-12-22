@@ -66,7 +66,7 @@
             <div class="otnp-input-wrap" style="border-radius: 0;" onclick="document.getElementById('otnp-edit-tecnico-search').focus()">
                 <ion-icon name="person-outline" class="otnp-icon"></ion-icon>
                 <input type="text" id="otnp-edit-tecnico-search" class="otnp-input" placeholder="Buscar responsable..." autocomplete="off" value="{% if ot.tecnico_puesto %}{{ ot.tecnico_puesto.nombre }} {{ ot.tecnico_puesto.apellido }}{% endif %}">
-                <input type="hidden" name="tecnico" id="otnp-edit-tecnico-id" value="{{ ot.tecnico_puesto.id|default:'none' }}">
+                <input type="hidden" name="tecnico_puesto" id="otnp-edit-tecnico-id" value="{{ ot.tecnico_puesto.id|default:'none' }}">
             </div>
             <div id="otnp-edit-tecnico-results" class="otnp-dropdown" style="border-radius: 0;"></div>
             <div id="otnp-edit-tecnico-badge" class="otnp-badge" style="{% if not ot.tecnico_puesto %}display:none;{% endif %} border-radius: 0;">

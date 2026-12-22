@@ -173,6 +173,7 @@ python manage.py test inventarios.test_reportes core.test_filtros_columna core.t
 |---|---|---|
 | 1 | `inventarios` — Movimientos y Pases pendientes de justificar | Migrado (pendiente de validación) |
 | 5 | `hidro` — Reporte Hidro / Reporte de ICCE (contratista en /app/, supervisor en admin) | Nuevo (migraciones 0001-0006 aplicadas en la BD del servidor vía túnel; pendiente de validación) |
+| 6 | `mantenimiento` — Filtros por columna en el listado de órdenes (`mantenimiento:ordenes_lista` y su Excel) | Nuevo (pendiente de validación). Columnas en `mantenimiento/selectors/ordenes.py` (`COLUMNAS_ORDENES`); la vista sigue en `views/dashboard_general.py` |
 | — | `inventarios` — Centro de reportes, Inventario actual, Catálogo (Excel) | Pendiente (siguen en `reportes.py`) |
 | — | Resto de apps | Pendiente |
 

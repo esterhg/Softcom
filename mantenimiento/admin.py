@@ -2279,10 +2279,15 @@ class OrdenTrabajoAdmin(admin.ModelAdmin):
 
             # ── FK: Personal Responsable (TecnicoPuesto) ──
             tp_id = request.POST.get('tecnico_puesto')
-            if tp_id and tp_id != '':
+            if tp_id and tp_id != 'none':
                 ot.tecnico_puesto = TecnicoPuesto.objects.get(id=tp_id)
-            elif tp_id == '':
+                # Mantener el usuario líder sincronizado con el personal elegido
+                if 'tecnico' not in request.POST:
+                    ot.tecnico = ot.tecnico_puesto.user
+            elif tp_id in ('', 'none'):
                 ot.tecnico_puesto = None
+                if 'tecnico' not in request.POST:
+                    ot.tecnico = None
 
             # ── Técnico Responsable: nombre libre que se imprime en el PDF ──
             tecnico_nombre = request.POST.get('tecnico_nombre')

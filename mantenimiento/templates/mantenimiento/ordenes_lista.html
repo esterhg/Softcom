@@ -9,6 +9,7 @@
 <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
 <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
     :root {
         --fiori-blue: #0a6ed1;
@@ -283,7 +284,7 @@
 
     <!-- Toolbar -->
     <div class="fiori-toolbar">
-        <form method="get" id="filter-form" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; flex:1;">
+        <form method="get" id="filtros-form" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; flex:1;">
             {% csrf_token %}
             <input type="hidden" name="rutina" id="rutina-hidden" value="{{ rutina_filter }}">
             <input type="text" name="q" class="fiori-search" placeholder="🔍 Código, descripción, rutina, ubicación..." value="{{ q }}">
@@ -312,7 +313,7 @@
             <input type="date" name="fecha_desde" class="fiori-date-input" value="{{ fecha_desde }}" min="2020-01-01" max="2040-12-31" onchange="this.form.submit()">
             <span style="font-size:0.72rem; color:var(--fiori-text-muted);">Hasta:</span>
             <input type="date" name="fecha_hasta" class="fiori-date-input" value="{{ fecha_hasta }}" min="2020-01-01" max="2040-12-31" onchange="this.form.submit()">
-            {% if q or estado_filter or tipo_filter or prioridad_filter or fecha_desde or fecha_hasta or rutina_filter %}
+            {% if q or estado_filter or tipo_filter or prioridad_filter or fecha_desde or fecha_hasta or rutina_filter or hay_filtro_columna %}
             <a href="/mantenimiento/ordenes/" class="fiori-btn" style="font-size:0.75rem;">✕ Limpiar</a>
             {% endif %}
         </form>
@@ -354,14 +355,14 @@
             <thead>
                 <tr>
                     <th class="cb-col"><input type="checkbox" id="select-all" title="Seleccionar todas"></th>
-                    <th data-col="codigo">Código</th>
-                    <th data-col="tipo">Tipo</th>
-                    <th data-col="prioridad">Prioridad</th>
-                    <th data-col="estado">Estado</th>
-                    <th data-col="descripcion">Descripción</th>
-                    <th data-col="rutina">Rutina</th>
-                    <th data-col="ubicacion">Ubicación</th>
-                    <th data-col="tecnico">Técnico</th>
+                    {% include "core/includes/filtro_th.html" with c=col.codigo dcol="codigo" %}
+                    {% include "core/includes/filtro_th.html" with c=col.tipo dcol="tipo" %}
+                    {% include "core/includes/filtro_th.html" with c=col.prioridad dcol="prioridad" %}
+                    {% include "core/includes/filtro_th.html" with c=col.estado dcol="estado" %}
+                    {% include "core/includes/filtro_th.html" with c=col.descripcion dcol="descripcion" %}
+                    {% include "core/includes/filtro_th.html" with c=col.rutina dcol="rutina" %}
+                    {% include "core/includes/filtro_th.html" with c=col.ubicacion dcol="ubicacion" %}
+                    {% include "core/includes/filtro_th.html" with c=col.tecnico dcol="tecnico" %}
                     <th data-col="empresa" style="display:none;">Empresa</th>
                     <th data-col="inicio" class="sortable" id="th-inicio" title="Clic para ordenar">Inicio Prog. <span id="sort-ind">▾</span></th>
                     <th data-col="fin" style="display:none;">Fin Prog.</th>
@@ -623,7 +624,7 @@ try {
                     btnCrono.href = '/mantenimiento/cronograma/?rutina_id=' + rutinaId;
                     btnCrono.style.display = '';
                 }
-                document.getElementById('filter-form').submit();
+                document.getElementById('filtros-form').submit();
             });
         });
     }
@@ -644,7 +645,7 @@ try {
 function clearRutina() {
     document.getElementById('rutina-hidden').value = '';
     document.getElementById('rutina-search').value = '';
-    document.getElementById('filter-form').submit();
+    document.getElementById('filtros-form').submit();
 }
 
 // ==================== COLUMN WIDTHS ====================
@@ -722,7 +723,7 @@ document.getElementById('th-inicio').addEventListener('click', function() {
 
 // Search on Enter
 document.querySelector('.fiori-search').addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') document.getElementById('filter-form').submit();
+    if (e.key === 'Enter') document.getElementById('filtros-form').submit();
 });
 
 // ==================== BULK SELECTION ====================
@@ -1178,5 +1179,6 @@ function saveBulkStatus() {
 bulkStatusModal.addEventListener('click', function(e) { if (e.target === bulkStatusModal) closeBulkStatusModal(); });
 document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && bulkStatusModal.classList.contains('active')) closeBulkStatusModal(); });
 </script>
+{% include "core/includes/filtros_columna_assets.html" %}
 </body>
 </html>

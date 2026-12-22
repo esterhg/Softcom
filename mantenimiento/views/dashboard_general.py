@@ -4,6 +4,8 @@ from ..models import OrdenTrabajo, Aviso, TecnicoPuesto, Empresa, Rutina
 from seguridad.models import TipoPermiso
 from callcenter.models import SolicitudTicket, FallaTicket
 from core.models import Departamento
+from core.filtros_columna import aplicar_filtros, columnas_con_estado
+from mantenimiento.selectors.ordenes import COLUMNAS_ORDENES
 from django.db.models import Count, Q
 from django.utils import timezone
 from datetime import timedelta
@@ -155,6 +157,9 @@ def ordenes_lista_view(request):
     if rutina_id:
         ordenes = ordenes.filter(rutina_id=rutina_id)
 
+    # Filtros por columna (encabezados de la tabla)
+    ordenes = aplicar_filtros(ordenes, request.GET, COLUMNAS_ORDENES)
+
     # Filtro de rango de fechas
     fecha_desde = request.GET.get('fecha_desde', '')
     fecha_hasta = request.GET.get('fecha_hasta', '')
@@ -209,6 +214,10 @@ def ordenes_lista_view(request):
         'rutinas': rutinas,
         'fecha_desde': fecha_desde,
         'fecha_hasta': fecha_hasta,
+        'col': {c['key']: c for c in columnas_con_estado(request.GET, COLUMNAS_ORDENES)},
+        'hay_filtro_columna': any(
+            request.GET.get(f"op_{c['key']}") for c in COLUMNAS_ORDENES
+        ),
     }
     return render(request, 'mantenimiento/ordenes_lista.html', context)
 
@@ -414,6 +423,7 @@ def export_ordenes_excel(request):
         ordenes = ordenes.filter(inicio_programado__date__gte=fecha_desde)
     if fecha_hasta:
         ordenes = ordenes.filter(inicio_programado__date__lte=fecha_hasta)
+    ordenes = aplicar_filtros(ordenes, request.GET, COLUMNAS_ORDENES)
 
     # ── Crear el workbook ─────────────────────────────────────────────────────
     wb = openpyxl.Workbook()

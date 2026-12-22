@@ -6,7 +6,7 @@ Uso: {% include "core/includes/filtro_th.html" with c=c %}
 Requiere: un <form id="filtros-form" method="get"> en la página y el include
 "core/includes/filtros_columna_assets.html" una sola vez.
 {% endcomment %}
-<th class="fc-th{% if c.op %} fc-activo{% endif %}" data-key="{{ c.key }}">
+<th class="fc-th{% if c.op %} fc-activo{% endif %}" data-key="{{ c.key }}"{% if dcol %} data-col="{{ dcol }}"{% endif %}>
     <input type="hidden" name="op_{{ c.key }}" value="{{ c.op }}" form="filtros-form" data-fc-op>
     <input type="hidden" name="val_{{ c.key }}" value="{{ c.val }}" form="filtros-form" data-fc-val>
     <button type="button" class="fc-btn" aria-haspopup="dialog" aria-expanded="false">
