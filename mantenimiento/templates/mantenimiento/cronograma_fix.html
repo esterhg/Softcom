@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+{% load l10n %}{% localize off %}<!DOCTYPE html>
 <html lang="es">
 
 <head>
@@ -472,8 +472,16 @@
                     </option>
                     {% endfor %}
                 </select>
-                <input type="number" name="year" value="{{ year }}"
-                    style="width: 80px; padding: 4px 8px; border-radius: 4px; border: 1px solid var(--border);">
+                <a href="?year={{ year|add:'-1' }}&view_mode={{ view_mode }}{% if current_ubi %}&ubicacion_id={{ current_ubi }}{% endif %}"
+                    class="btn" title="Año anterior">&laquo;</a>
+                <select name="year" onchange="this.form.submit()"
+                    style="padding: 4px 8px; border-radius: 4px; border: 1px solid var(--border); font-size: 0.8rem;">
+                    {% for y in year_options %}
+                    <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+                <a href="?year={{ year|add:'1' }}&view_mode={{ view_mode }}{% if current_ubi %}&ubicacion_id={{ current_ubi }}{% endif %}"
+                    class="btn" title="Año siguiente">&raquo;</a>
                 <button type="submit" class="btn">Actualizar</button>
             </form>
             <button onclick="expandAll()" class="btn" style="display: flex; align-items: center; gap: 8px;">
@@ -759,4 +767,4 @@
     {% include 'mantenimiento/notificaciones_global.html' %}
 </body>
 
-</html>
+</html>{% endlocalize %}

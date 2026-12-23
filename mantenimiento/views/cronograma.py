@@ -260,7 +260,8 @@ def cronograma_mantenimiento_visual(request):
         
     return render(request, 'mantenimiento/cronograma_fix.html', {
         'items': datos_finales, 'semanas': semanas, 'meses_header': meses_header, 
-        'year': year, 'view_mode': view_mode, 'ubicaciones_roots': ubicaciones_roots, 
+        'year': year, 'year_options': range(min(2025, year), max(2028, year + 1) + 1),
+        'view_mode': view_mode, 'ubicaciones_roots': ubicaciones_roots, 
         'current_ubi': first_ubi_id, 'programacion_id': programacion_id
     })
 
